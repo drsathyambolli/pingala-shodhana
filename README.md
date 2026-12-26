@@ -5,7 +5,7 @@ One app with five tools: scansion and metre identification, diagnosis of *why* a
 
 **Live app:** https://drsathyambolli.github.io/pingala-shodhana/ (runs fully in the browser, no server)
 
-Dr Sathyam Bolli · Team PINGALA (पिङ्गल) · PGDSCL, Karnataka Samskrit University & Central Sanskrit University, 2026–27.
+Dr Sathyam Bolli · PGDSCL, Karnataka Samskrit University & Central Sanskrit University, 2026–27.
 
 ---
 

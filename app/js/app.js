@@ -254,7 +254,7 @@ function renderAbout(){
   <p>Chanting with a real voice: record or load a recitation and the app lines it up with the scansion, so each akṣara lights up as it is sung. Recite along follows your own voice from the microphone.</p>
   <h3>Chando-Sahāyaka</h3>
   <p>Proposes edits that make a draft fit a metre while keeping its meaning: kośa synonyms of the same liṅga and ending, pāda-pūraṇa particles, and word order. Every candidate is rescanned and ranked.</p>
-  <h3>Team PINGALA · पिङ्गल</h3>
+  <h3>Author</h3>
   <p><b>Dr Sathyam Bolli</b>. PGDSCL, Karnataka Samskrit University and Central Sanskrit University, 2026–27.</p>
   <p class="small-note">Source code, Python package and licence information are in the project's GitHub repository.</p>`;
 }
