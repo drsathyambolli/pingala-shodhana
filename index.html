@@ -5,16 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piṅgala-Śodhana</title>
 <meta name="description" content="Piṅgala-Śodhana: Sanskrit metre identification, anomaly diagnosis, chanting, metre repair (Chando-Sahāyaka) and lakṣaṇa reading (Lakṣaṇa-Yantra).">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Serif+Telugu&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app/css/app.css">
+<link rel="stylesheet" href="app/css/app.css?v=2">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="dev">पिङ्गल-शोधनम्</span><span class="lat">Piṅgala-Śodhana</span></div>
-    <p class="tagline">Scan a Sanskrit verse, identify its metre among <b id="metre-count">100</b> metres, see why it deviates, hear it chanted, repair it, and read metre definitions straight from the śāstra.</p>
+    <div class="brand"><span class="dev">पिङ्गल-शोधनम्</span><span class="lat">Piṅgala-Śodhana</span><span class="au">Dr Sathyam Bolli</span></div>
+    <p class="tagline">Scan a Sanskrit verse, identify its metre among <b id="metre-count">172</b> metres, see why it deviates, hear it chanted, repair it, and read metre definitions straight from the śāstra.</p>
     <nav class="tabs" aria-label="Sections">
       <a href="#sodhana" data-view="sodhana"><span class="d">शोधनम्</span>Scan &amp; diagnose</a>
       <a href="#sahayaka" data-view="sahayaka"><span class="d">सहायकः</span>Repair</a>
@@ -43,8 +40,9 @@
         </div>
         <p class="hint">Type or paste in Devanagari, IAST or Telugu script. End pādas or half-verses with । ॥ or a new line. Keep the sandhi as written (saṃhitā): weights are counted across word boundaries.</p>
       </div>
+      <div id="result" aria-live="polite"></div>
       <div class="card input-card" id="patha">
-        <div class="row" style="justify-content:space-between"><h3>Pāṭha · chant with a real recording</h3><span class="small-note" id="p-status" role="status"></span></div>
+        <div class="row" style="justify-content:space-between"><h3>Pāṭha: chant with a real recording</h3><span class="small-note" id="p-status" role="status"></span></div>
         <p class="hint">Record yourself or a teacher chanting this verse, or load an audio file. The app lines the recording up with the scansion and lights each akṣara as it is sung. Or press Recite along and chant: the highlight follows your voice.</p>
         <div class="controls">
           <button class="btn" id="p-rec">● Record</button>
@@ -56,7 +54,6 @@
           <button class="btn" id="p-export" disabled>Copy timings</button>
         </div>
       </div>
-      <div id="result" aria-live="polite"></div>
     </section>
 
     <!-- 2. Sahāyaka -->
@@ -109,7 +106,10 @@
       <div class="card prose" id="about-body"></div>
     </section>
   </main>
-  <footer>Piṅgala-Śodhana · Dr Sathyam Bolli · PGDSCL · open source (MIT). Chant is a synthesised rhythm guide.</footer>
+  <footer>
+    <p><b>To cite:</b> Bolli Sathyam. 2027. Piṅgala-Śodhana: Explaining Why a Sanskrit Verse Breaks Its Metre, with a Test on Harkare’s <i>Prabhāvatī-Pradyumnam</i>. Demonstration, 9th International Sanskrit Computational Linguistics Symposium, Pune.</p>
+    <p>Dr Sathyam Bolli, PGDSCL. Open source (MIT): <a href="https://github.com/drsathyambolli/pingala-shodhana">code and data</a>. Chant is a synthesised rhythm guide.</p>
+  </footer>
 </div>
 
 <div class="player" role="region" aria-label="Chant player">
@@ -131,12 +131,12 @@
   </div>
 </div>
 
-<script src="data/metres.js"></script>
-<script src="app/js/engine.js"></script>
-<script src="app/js/laksana.js"></script>
-<script src="app/js/sahayaka.js"></script>
-<script src="app/js/chant.js"></script>
-<script src="app/js/patha.js"></script>
-<script src="app/js/app.js"></script>
+<script src="data/metres.js?v=2"></script>
+<script src="app/js/engine.js?v=2"></script>
+<script src="app/js/laksana.js?v=2"></script>
+<script src="app/js/sahayaka.js?v=2"></script>
+<script src="app/js/chant.js?v=2"></script>
+<script src="app/js/patha.js?v=2"></script>
+<script src="app/js/app.js?v=2"></script>
 </body>
 </html>

@@ -33,16 +33,17 @@ const sylText=s=>P.sylText(s,state.script);
 /* ---------- shared renderers ---------- */
 function stripHTML(syls, o={}){
   const mis=new Set(o.mis||[]), yset=new Set(o.yati||[]), pre=o.prefix||'x';
-  let h='<div class="strip">';
+  const mora=syls.reduce((a,s)=>a+(s.g?2:1),0);
+  let h=`<div class="strip" style="--n:${Math.max(mora,14)}">`;
   for(let i=0;i<syls.length;i+=3){
     const part=syls.slice(i,i+3), w=part.map(s=>s.g?'G':'L').join('');
-    const lab=part.length===3?GANA_DEV[w]+'-गणः':part.map(s=>s.g?'ग':'ल').join(' ');
+    const lab=part.length===3?GANA_DEV[w]:part.map(s=>s.g?'ग':'ल').join(' ');
     h+='<div class="gana"><div class="gsyls">';
     part.forEach((s,k)=>{ const j=i+k, cls=['syl',s.g?'G':'L'];
       if(s.wb&&j<syls.length-1) cls.push('wb'); if(yset.has(j)) cls.push('yati'); if(mis.has(j)) cls.push('bad');
       const exp=mis.has(j)? `<span class="exp">${o.pat&&o.pat[j]&&o.pat[j]!=='?'?'want '+(o.pat[j]==='G'?'ऽ':'।'):'!'}</span>`:'';
       h+=`<div class="${cls.join(' ')}" id="${pre}-${o.pi||0}-${j}" title="${s.g?'guru':'laghu'}">${exp}<span class="ak">${esc(sylText(s))}</span><span class="mk">${s.g?'ऽ':'।'}</span></div>`; });
-    h+=`</div><div class="glab">${lab}</div></div>`;
+    h+=`</div><div class="glab"><span>${lab}</span></div></div>`;
   }
   return h+'</div>';
 }
@@ -83,40 +84,40 @@ function renderAnalysis(){
   const padas = known? match.padas : segs.map((s,i)=>({syls:s,exp:i,strong:s.strong,mis:[],notes:[],lenOk:true}));
   play={padas,prefix:'s'};
   if(PA){ PA.setVerse(padas); if(PA.hasAudio()) PA.align(); }
-  let h='<div class="card" style="display:grid;gap:8px">';
+  let h='<div class="edition"><aside class="margin" aria-label="Metre">';
   if(known){
     const exact=isVedic? match.score<=1.01 : match.score<0.3, dev=Math.round(isVedic?match.score-1:match.score);
     h+=`<div class="metre-head"><h2 class="metre-name">${esc(M.dev)}</h2><span class="metre-lat">${esc(M.iast)}</span>
-      <span class="pill ${exact?'good':'warn'}">${isVedic?(exact?'Vedic syllable count matches':'Vedic · close'):exact?'Exact match':`Closest · ${dev} deviation${dev===1?'':'s'}`}</span><span class="src">${kindLabel[M.kind]||''}</span></div>`;
-    h+=metreFacts(M);
+      </div><div class="verdict ${exact?'good':'warn'}">${isVedic?(exact?'Vedic syllable count matches':'Vedic, close match'):exact?'Exact match':`Closest metre, ${dev} deviation${dev===1?'':'s'}`}</div>`;
+    h+=metreFacts(M).replace('<div class="facts">',`<div class="facts">${kindLabel[M.kind]?`<span>Type <b>${kindLabel[M.kind]}</b></span>`:''}`);
     if(M.aliases&&M.aliases.length) h+=`<div class="small-note">Also called ${M.aliases.slice(0,6).map(esc).join(', ')}</div>`;
     if(M.note) h+=`<div class="small-note">${esc(M.note)}</div>`;
     if(M.laksana) h+=`<div class="laksana">${esc(M.laksana)}</div>`;
   } else {
-    h+=`<div class="metre-head"><h2 class="metre-name">अज्ञातम्</h2><span class="metre-lat">Not identified</span><span class="pill muted">no close match</span></div>
+    h+=`<div class="metre-head"><h2 class="metre-name">अज्ञातम्</h2><span class="metre-lat">Not identified</span></div><div class="verdict muted">No close match</div>
       <div class="small-note">Check that pāda breaks are marked with । or new lines. The nearest candidates are listed below; choose one to see where the verse departs from it.</div>`;
   }
-  h+=`<div class="small-note">Candidates: ${ranked.slice(0,6).map((r,i)=>i===current.chosen?`<b>${esc(r.M.iast)} (${Math.round(r.score)})</b>`:`<button class="linkish" data-cand="${i}">${esc(r.M.iast)}</button> (${Math.round(r.score)})`).join(' · ')}</div>`;
-  h+='</div>';
+  h+=`<div class="small-note">Candidates: ${ranked.slice(0,6).map((r,i)=>i===current.chosen?`<b>${esc(r.M.iast)} (${Math.round(r.score)})</b>`:`<button class="linkish" data-cand="${i}">${esc(r.M.iast)}</button> (${Math.round(r.score)})`).join(', ')}</div>`;
+  h+='</aside><div class="textus">';
+  let app='';
   if(known&&match.score>=0.3&&!isVedic){
     const hyps=P.diagnose(match);
     if(hyps.length){
-      h+=`<div class="card diag"><h3>Why the verse deviates · निदानम्</h3><p class="small-note" style="margin:0">Hypotheses for each deviation, from the commonest causes in manuscripts and digital texts. The verse itself is not changed.</p>`;
-      hyps.forEach(x=>{ h+=`<div class="hyp"><span class="cat ${x.cat}">${CAT[x.cat]}</span><span>${x.pi!=null?`<b>${PADA_DEV[match.padas[x.pi].exp%4]||'pāda'}${x.i!=null?`, akṣara ${x.i+1}`:''}:</b> `:''}${esc(x.text)}</span></div>`; });
-      h+=`<div class="row"><button class="btn small" id="go-repair">Ask Chando-Sahāyaka for repairs</button></div></div>`;
+      app+=`<div class="app"><h3>Why the verse deviates (निदानम्)</h3><p class="small-note">Hypotheses for each deviation, from the commonest causes in manuscripts and digital texts. The verse itself is not changed.</p><ol>`;
+      hyps.forEach(x=>{ const p=x.pi!=null?match.padas[x.pi]:null, ak=p&&x.i!=null&&p.syls[x.i]?sylText(p.syls[x.i]):'';
+        app+=`<li>${p?`<b>${'abcd'[p.exp%4]}${x.i!=null?' '+(x.i+1):''}</b> `:''}${ak?`<span class="lemma">${esc(ak)}</span> ] `:''}<span class="cat">${CAT[x.cat]}:</span> ${esc(x.text)}</li>`; });
+      app+=`</ol><button class="btn" id="go-repair">Ask Chando-Sahāyaka for repairs</button></div>`;
     }
   }
-  h+=`<div class="legend"><span><i class="lL"></i>laghu · 1 mātrā · ।</span><span><i class="lG"></i>guru · 2 mātrās · ऽ</span><span><i class="ly"></i>yati</span><span style="color:var(--bad)">red outline = breaks the metre</span></div>`;
   padas.forEach((p,pi)=>{
     const syls=p.syls, m=P.matra(syls), notes=[...(p.notes||[])];
     let ys=[];
     if(known&&M.yati&&M.kind==='sama'&&syls.length===M.lens[0]){ yatiPositions(M).forEach(y=>{ ys.push(y-1); notes.push(syls[y-1].wb?`yati after ${y} ✓ word break`:`yati after ${y}: no word break (fine only at a compound joint)`); }); }
-    const label=known?(PADA_DEV[p.exp%4]||'पादः'):`Line ${pi+1}`;
-    h+=`<div class="card pada"><div class="pada-head"><span class="pn">${label}</span><span>${syls.length} akṣaras</span><span>${m} mātrās</span><span class="marks">${syls.map(s=>s.g?'ऽ':'।').join('')}</span></div>`;
-    if(notes.length) h+=`<div class="notes">${notes.map(n=>{ const bad=/should|both|no word/.test(n)||(/expected/.test(n)&&!p.lenOk); const good=/✓|pathyā|accepted/.test(n); return `<span class="note ${bad?'bad':good?'good':''}">${esc(n)}</span>`; }).join('')}</div>`;
-    h+=stripHTML(syls,{mis:p.mis,pat:p.pat||p.want,yati:ys,prefix:'s',pi});
-    h+='</div>';
+    const label=known?'abcd'[p.exp%4]||'':String(pi+1), title=known?(PADA_DEV[p.exp%4]||'पादः'):`Line ${pi+1}`;
+    const nn=notes.map(n=>/should|both|no word/.test(n)||(/expected/.test(n)&&!p.lenOk)?`<span class="bad">${esc(n)}</span>`:esc(n.replace(' ✓ word break',', at a word break')));
+    h+=`<div class="pada"><span class="pn" title="${title}">${label}</span><div>${stripHTML(syls,{mis:p.mis,pat:p.pat||p.want,yati:ys,prefix:'s',pi})}<div class="pn-notes">${[`${syls.length} akṣaras, ${m} mātrās`,...nn].join('; ')}</div></div></div>`;
   });
+  h+=app+`<p class="conspectus"><i>Signs.</i> <span class="u"></span> laghu, 1 mātrā; <span class="m"></span> guru, 2 mātrās; ‖ yati; brackets mark the gaṇas; † breaks the metre, with the weight wanted above.</p></div></div>`;
   $('#result').innerHTML=h;
 }
 
@@ -347,7 +348,6 @@ function start(){
   if(!state.lText){ const m=core.find(x=>x.id==='mandakranta')||core[0]; state.lText=m.laksana; state.lName=m.dev; }
   $('#l-text').value=state.lText; $('#l-name').value=state.lName;
   $('#tempo').value=state.tempo; $('#sa').value=String(state.sa); $('#drone').checked=state.drone; $('#clicks').checked=state.clicks;
-  try{ if(matchMedia('(min-width:700px)').matches) $('#settings-d').open=true; }catch(e){}
   let deb;
   $('#verse').addEventListener('input',e=>{ state.text=e.target.value; clearTimeout(deb); deb=setTimeout(()=>{ save(); analyse(); },250); });
   sel.addEventListener('change',()=>{ if(sel.value==='') return; state.text=SAMPLES[+sel.value].text; $('#verse').value=state.text; save(); analyse(); sel.value=''; });
