@@ -1,5 +1,6 @@
-/* Piṅgala-Śodhana as a critical edition: the verse with its scansion between the lines, the metre in the margin,
-   and an apparatus below. Black ink on white; red (rubric) only for what breaks the metre and for the akṣara being chanted. */
+/* Piṅgala-Śodhana. Piṅgala means tawny gold, so the scanned verse stands on one gold field, and its weights are drawn as solid
+   bars: a guru is exactly twice a laghu, so the rhythm can be read from across a room. Everything else is a quiet printed page.
+   Red marks only what breaks the metre. Harkare-Yantra is the companion site: same page, with a blackboard-green field. */
 @font-face{font-family:"Libertinus PS";src:url(../fonts/libertinus-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+21-9F,U+A1-FF,U+2B0-2BB,U+2C6,U+2010-201F,U+2022-203A;font-display:swap;}
 @font-face{font-family:"Libertinus PS";src:url(../fonts/libertinus-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+20,U+A0,U+100-2AF,U+300-36F,U+1E00-1EFF,U+2020;font-display:swap;}
 @font-face{font-family:"Libertinus PS";src:url(../fonts/libertinus-serif-latin-400-italic.woff2) format("woff2");unicode-range:U+21-9F,U+A1-FF,U+2B0-2BB,U+2C6,U+2010-201F,U+2022-203A;font-display:swap;font-style:italic;}
@@ -16,23 +17,31 @@
 body{background:var(--bg);color:var(--ink);font:18px/1.5 var(--font);padding-bottom:110px;font-synthesis-weight:none}
 button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--rub);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+:root{--gold:#f0b429;--side:clamp(18px,3vw,44px)}
+.wrap{padding:0 var(--side)}
 /* Title and contents */
-header.top{padding:22px 0 0}
-.brand{display:flex;align-items:baseline;gap:4px 18px;flex-wrap:wrap}
-.brand .dev{font-size:42px;line-height:1.2}.brand .lat{font-size:34px;line-height:1.2}
-.brand .au{margin-left:auto;font-size:18px}
-.tagline{margin:2px 0 12px;font-style:italic;font-size:19px;max-width:none}.tagline b{font-weight:400}
-nav.tabs{display:flex;gap:6px 30px;flex-wrap:wrap;border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);padding:2px 0}
-nav.tabs a{text-decoration:none;color:var(--ink);min-height:44px;display:inline-flex;align-items:center;gap:7px;border-bottom:3px solid transparent;border-top:3px solid transparent}
-nav.tabs a:hover{border-bottom-color:var(--line)}nav.tabs a[aria-current="page"]{border-bottom-color:var(--rub);font-weight:600}
-section.view{padding-top:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}section.view>*{min-width:0}
+header.top{padding:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0 40px;align-items:end}
+.brand{display:flex;align-items:baseline;gap:0 16px;flex-wrap:wrap}
+.brand .dev{font-size:40px;line-height:1.25}.brand .lat{font-size:27px;line-height:1.25}
+.brand .au{font-size:17px;width:100%}
+.tagline{margin:0 0 2px;font-style:italic;font-size:17px;line-height:1.4;max-width:62ch;justify-self:end}.tagline b{font-weight:400}
+nav.tabs{grid-column:1/-1;display:flex;gap:0 34px;overflow-x:auto;margin-top:8px}
+nav.tabs a{text-decoration:none;color:var(--ink);min-height:46px;display:inline-flex;align-items:center;gap:7px;border-bottom:4px solid transparent;white-space:nowrap}
+nav.tabs a:hover{border-bottom-color:var(--line)}nav.tabs a[aria-current="page"]{border-bottom-color:var(--ink);font-weight:600}
+main{border-top:1px solid var(--rule);margin:0 calc(var(--side)*-1)}
+section.view{padding:24px var(--side) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}section.view>*{min-width:0}
+/* Desk on the left, gold field on the right */
+#result,#s-result,#l-result{--bg:var(--gold);--surface:var(--gold);--ink:#17120a;--muted:#4b3a10;--line:#c18b10;--rule:#17120a;--rub:#a3121c;color-scheme:light;background:var(--gold);color:var(--ink);margin:0 calc(var(--side)*-1);padding:26px var(--side) 30px}
+#s-result:empty,#l-result:empty{display:none}
+@media(min-width:1000px){section.view:is(#view-sodhana,#view-sahayaka,#view-laksana){padding:0 0 0 var(--side);grid-template-columns:clamp(300px,25vw,390px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 var(--side);align-items:start}
+ .view:is(#view-sodhana,#view-sahayaka,#view-laksana)>:not(#result,#s-result,#l-result){grid-column:1;padding:22px 0}
+ #result,#s-result,#l-result{grid-column:2;grid-row:1/9;margin:0;align-self:stretch;min-height:calc(100vh - 250px)}}
 .card{border-top:1px solid var(--rule);padding:12px 0 0}
-.view>.card:first-child{border-top:0;padding-top:0}
+.view>.card:first-child{border-top:0}
 .input-card{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 h3,.lbl{font-size:21px;font-weight:600;line-height:1.3;margin:0}
 /* Entry of text */
-textarea{width:100%;min-height:104px;resize:vertical;border:0;border-left:1px solid var(--rule);border-radius:0;background:transparent;padding:2px 16px;font-size:23px;line-height:1.6;field-sizing:content}
+textarea{width:100%;min-height:104px;resize:vertical;border:1px solid var(--rule);border-radius:0;background:transparent;padding:10px 14px;font-size:20px;line-height:1.6;field-sizing:content}
 input[type=text],input[type=search]{border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px;background:transparent;min-width:0;min-height:44px}
 input::placeholder,textarea::placeholder{color:var(--muted);font-style:italic}
 .controls{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
@@ -45,10 +54,12 @@ select{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:v
 .toast{font-style:italic}
 .linkish{border:0;background:none;cursor:pointer;padding:0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.linkish:hover{text-decoration-thickness:3px}
 /* The edition: text and apparatus on the left, the metre in the margin */
-.edition{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:0 44px;border-top:3px solid var(--rule);padding-top:16px;align-items:start}
-.margin{grid-column:2;grid-row:1;border-left:1px solid var(--rule);padding-left:22px;display:grid;gap:10px}
-.textus{grid-column:1;grid-row:1;container-type:inline-size}
+.edition{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 44px;align-items:start}
+/* Name, verdict, verse, then the particulars of the metre */
+.margin{display:contents}.margin>*{order:3;font-size:17px}.margin>.metre-head,.margin>.verdict{order:1;grid-column:1/-1}
+.textus{order:2;grid-column:1/-1;container-type:inline-size;margin:12px 0 14px}
 .metre-head{display:block}
+#result .metre-head{display:flex;flex-wrap:wrap;gap:0 20px;align-items:baseline}#result .metre-name{font-size:clamp(38px,5vw,68px);line-height:1.3}#result .metre-lat{font-size:clamp(22px,2.2vw,30px)}
 .metre-name{font-weight:400;font-size:33px;line-height:1.25;margin:0;overflow-wrap:anywhere}
 .metre-lat{font-style:italic;font-size:22px;display:block}
 .verdict{font-weight:600}.verdict.warn,.verdict.bad{color:var(--rub)}.verdict.muted{color:var(--muted)}
@@ -57,32 +68,30 @@ select{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:v
 .laksana{font-size:19px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
 .src{font-style:italic;color:var(--muted)}
 /* One pāda: letter in the margin, akṣaras with marks beneath, gaṇa brackets */
-.pada{display:grid;grid-template-columns:26px minmax(0,1fr);padding:4px 0 16px}
+.pada{display:grid;grid-template-columns:26px minmax(0,1fr);padding:0 0 8px}
 .pada .pn{font-style:italic;font-size:21px;padding-top:12px}
-.strip{--n:30;--u:clamp(21px,calc((100cqi - 26px - 62px)/var(--n)),31px);display:flex;flex-wrap:wrap;gap:6px 6px;align-items:flex-start;padding-top:14px}
+.strip{--n:30;--u:clamp(21px,calc((100cqi - 26px - 62px)/var(--n)),34px);display:flex;flex-wrap:wrap;gap:6px 6px;align-items:flex-start;padding-top:14px}
 .gana{display:grid}
 .gsyls{display:flex}
 .syl{width:var(--u);display:grid;justify-items:center;position:relative}
 .syl.G{width:calc(var(--u)*2)}
 .syl .ak{font-size:25px;line-height:1.55;white-space:nowrap}
-.syl .mk{font-size:0;height:14px;width:100%;position:relative}
-.syl .mk::before{content:"";position:absolute;left:50%;top:5px;transform:translateX(-50%);width:11px;height:6px;border:1.7px solid currentColor;border-top:0;border-radius:0 0 11px 11px}
-.syl.G .mk::before{width:calc(100% - 16px);max-width:34px;height:0;border:0;border-top:2.2px solid currentColor;top:8px;border-radius:0}
-.glab{font-size:15px;line-height:1.5;color:var(--muted);text-align:center;border:1px solid var(--line);border-top:0;height:5px;margin:1px 3px 22px}
-.glab span{position:relative;top:4px}
+.syl .mk{font-size:0;height:20px;width:100%;position:relative}
+.syl .mk::before{content:"";position:absolute;inset:1px 2px;background:currentColor}
+.glab{font-size:16px;line-height:1.5;color:var(--muted);text-align:center}
 .syl.yati:not(:last-child){margin-right:9px}
-.syl.yati::after{content:"";position:absolute;right:-5px;top:4px;height:48px;width:3px;border:solid var(--ink);border-width:0 1px}
-.syl.bad{color:var(--rub)}.syl.bad .ak::before{content:"†";font-size:17px;position:absolute;left:50%;top:-1px;margin-left:-24px;line-height:1.4}
+.syl.yati::after{content:"";position:absolute;right:-5px;top:4px;height:56px;width:3px;border:solid var(--ink);border-width:0 1px}
+.syl.bad{color:var(--rub)}
 .syl .exp{position:absolute;top:-13px;font-size:14px;line-height:1.2;white-space:nowrap;font-style:italic}
-.syl.now .ak{background:var(--rub);color:var(--bg);padding:0 5px;margin:0 -5px}
+.syl.now .ak{background:var(--rub);color:var(--bg);padding:0 5px;margin:0 -5px}.syl.now .mk::before{background:var(--rub)}
 .pn-notes{font-size:16.5px;color:var(--muted);line-height:1.45}.pn-notes .bad{color:var(--rub)}
 /* Apparatus */
-.app{border-top:1px solid var(--rule);width:100%;padding-top:8px;margin-top:4px}
+.app{max-width:78ch;border-top:1px solid var(--rule);width:100%;padding-top:8px;margin-top:4px}
 .app h3{font-size:19px}.app ol{list-style:none;margin:4px 0 8px;padding:0}
 .app li{padding:3px 0 3px 26px;text-indent:-26px;font-size:17px;line-height:1.45}
 .lemma{color:var(--rub)}.cat{font-style:italic}
 .conspectus{border-top:1px solid var(--line);padding-top:8px;font-size:16.5px;color:var(--muted)}
-.conspectus .u,.conspectus .m{display:inline-block;margin:0 3px;vertical-align:middle}.conspectus .u{width:11px;height:6px;border:1.7px solid;border-top:0;border-radius:0 0 11px 11px}.conspectus .m{width:22px;border-top:2.2px solid}
+.conspectus .u,.conspectus .m{display:inline-block;margin:0 3px;vertical-align:middle}.conspectus .u,.conspectus .m{width:12px;height:11px;background:var(--ink)}.conspectus .m{width:24px}
 .empty{color:var(--muted);font-style:italic;padding:18px 0}
 /* Repairs, definitions, index */
 .pill{font-weight:600}.pill.warn,.pill.bad{color:var(--rub)}.pill.muted{color:var(--muted)}
@@ -92,10 +101,10 @@ select{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:v
 .sugg{display:grid;gap:6px;align-content:start}.sugg .txt{font-size:23px;line-height:1.6;white-space:pre-line}
 .sugg mark{background:none;color:var(--rub)}.chg{color:var(--muted);font-size:16.5px}
 .minip{display:flex;gap:4px 3px;flex-wrap:wrap;align-items:center;min-height:14px}
-.minip span{width:9px;height:5px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 9px 9px}
-.minip span.G{width:15px;height:0;border:0;border-top:2px solid var(--ink);border-radius:0}.minip span.x{border-color:var(--rub)}.minip span.y{margin-right:9px}.minip .br{border:0;width:12px}
+.minip span{width:8px;height:9px;background:var(--ink)}
+.minip span.G{width:16px}.minip span.x{background:var(--rub)}.minip span.y{margin-right:9px}.minip .br{background:none;width:12px}
 .lib-tools{display:flex;gap:10px 22px;flex-wrap:wrap}.lib-tools input{flex:1 1 320px}
-.lib{columns:2;column-gap:44px;column-rule:1px solid var(--line);border-top:3px solid var(--rule);padding-top:6px}
+.lib{columns:3 340px;column-gap:44px;column-rule:1px solid var(--line);border-top:3px solid var(--rule);padding-top:6px}
 .mcard{break-inside:avoid;border:0;border-bottom:1px solid var(--line);padding:10px 0 12px;display:grid;gap:4px}
 .mcard h4{margin:0;font-weight:400;font-size:25px;line-height:1.3;display:inline;margin-right:10px}.mcard .lat{font-style:italic;font-size:19px;display:inline}
 .mcard .row:has(>.src){display:none}
@@ -115,7 +124,7 @@ table.eval th{font-weight:400;font-style:italic;border-bottom:1px solid var(--ru
 .settings-d summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .settings-d[open]{grid-column:1/-1}.settings{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;font-size:17px;padding-bottom:4px}
 .settings label{display:flex;align-items:center;gap:8px}.settings input[type=range]{width:120px}.settings input{accent-color:var(--ink)}
-footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:12px;font-size:17px}footer p{margin:0 0 6px}footer a{color:inherit}
-@media(max-width:940px){.edition{grid-template-columns:minmax(0,1fr)}.margin,.textus{grid-column:1;grid-row:auto}.margin{border:0;padding:0 0 12px;border-bottom:1px solid var(--rule);margin-bottom:8px}.lib{columns:1}}
-@media(max-width:560px){.wrap{padding:0 14px}.brand .dev{font-size:32px}.brand .lat{font-size:27px}.brand .au{margin:0;width:100%}nav.tabs{gap:0 18px}nav.tabs .d{display:none}.pada{grid-template-columns:20px minmax(0,1fr)}.syl .ak{font-size:22px}.kv{grid-template-columns:1fr;gap:0}.kv dd{margin-bottom:8px}.now-meta{display:none}textarea{padding:2px 10px;font-size:21px}}
+footer{border-top:1px solid var(--rule);padding-top:12px;font-size:17px}footer p{margin:0 0 6px}footer a{color:inherit}
+@media(max-width:940px){header.top{grid-template-columns:minmax(0,1fr)}.tagline{justify-self:start}}
+@media(max-width:560px){:root{--side:14px}.edition{grid-template-columns:minmax(0,1fr)}.brand .dev{font-size:32px}.brand .lat{font-size:24px}.tagline{display:none}nav.tabs{gap:0 22px}nav.tabs .d{display:none}.pada{grid-template-columns:20px minmax(0,1fr)}.syl .ak{font-size:22px}.kv{grid-template-columns:1fr;gap:0}.kv dd{margin-bottom:8px}.now-meta{display:none}textarea{padding:2px 10px;font-size:21px}}
 @media print{.player,.controls,nav.tabs,#patha{display:none}}

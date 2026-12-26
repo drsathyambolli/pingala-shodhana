@@ -117,7 +117,7 @@ function renderAnalysis(){
     const nn=notes.map(n=>/should|both|no word/.test(n)||(/expected/.test(n)&&!p.lenOk)?`<span class="bad">${esc(n)}</span>`:esc(n.replace(' ✓ word break',', at a word break')));
     h+=`<div class="pada"><span class="pn" title="${title}">${label}</span><div>${stripHTML(syls,{mis:p.mis,pat:p.pat||p.want,yati:ys,prefix:'s',pi})}<div class="pn-notes">${[`${syls.length} akṣaras, ${m} mātrās`,...nn].join('; ')}</div></div></div>`;
   });
-  h+=app+`<p class="conspectus"><i>Signs.</i> <span class="u"></span> laghu, 1 mātrā; <span class="m"></span> guru, 2 mātrās; ‖ yati; brackets mark the gaṇas; † breaks the metre, with the weight wanted above.</p></div></div>`;
+  h+=app+`<p class="conspectus"><i>Signs.</i> <span class="u"></span> laghu, 1 mātrā; <span class="m"></span> guru, 2 mātrās; ‖ yati; the letters below name the gaṇas; a red bar breaks the metre, with the weight wanted above.</p></div></div>`;
   $('#result').innerHTML=h;
 }
 
