@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Piṅgala-Śodhana: Explaining Why a Sanskrit Verse Breaks Its Metre"
+type: software
+version: "1.0.0"
+date-released: 2026-12-27
+license: MIT
+url: "https://drsathyambolli.github.io/pingala-shodhana/"
+repository-code: "https://github.com/drsathyambolli/pingala-shodhana"
+authors:
+  - family-names: Sathyam
+    given-names: Bolli

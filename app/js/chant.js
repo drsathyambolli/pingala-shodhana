@@ -52,7 +52,9 @@ const INDIC=/^(sa|hi|mr|ne|kok|mai)(-|_|$)/i;
 function voices(){
   if(!('speechSynthesis' in root)) return [];
   const v=root.speechSynthesis.getVoices();
-  const ind=v.filter(x=>INDIC.test(x.lang)||/^en[-_]IN/i.test(x.lang));
+  // An online voice (such as Google हिन्दी) makes no sound without the internet
+  const off=root.navigator&&root.navigator.onLine===false;
+  const ind=v.filter(x=>!(off&&x.localService===false)).filter(x=>INDIC.test(x.lang)||/^en[-_]IN/i.test(x.lang));
   const rank=x=>(/^sa/i.test(x.lang)?0:/^hi/i.test(x.lang)?1:/^en/i.test(x.lang)?5:2)+(/google/i.test(x.name)?0:0.5);
   return ind.sort((a,b)=>rank(a)-rank(b));
 }
@@ -84,7 +86,7 @@ async function recite(padas, opts){
   const english=/^en/i.test(voice.lang);
   padas.forEach((p,pi)=>{ const txt=units(p,english); const n=p.syls.length;
     p.syls.forEach((s,i)=>{ const last=i===n-1; rItems.push({s,pi,i,text:txt[i],dur:(s.g?2:1)*u*(last&&(p.exp%2===1||p.strong)?1.4:1),pause:last?((p.exp%2===1||p.strong)?u*1.6:u*0.6):0}); }); });
-  let k=0;
+  let k=0, spoken=false;
   const next=()=>{
     if(!reciting) return;
     if(k>=rItems.length){ stop(); return; }
@@ -93,8 +95,11 @@ async function recite(padas, opts){
     rKeep.push(ut); if(rKeep.length>8) rKeep.shift();
     const t0=performance.now(); let moved=false;
     const go=()=>{ if(moved) return; moved=true; clearTimeout(rTimer); const wait=Math.max(0,it.dur-(performance.now()-t0))+it.pause; rTimer=setTimeout(next,wait); };
-    ut.onend=go; ut.onerror=go;
-    rTimer=setTimeout(go,Math.max(2500,it.dur*3));   // guard: some engines skip onend
+    ut.onstart=()=>{ spoken=true; };
+    ut.onend=go;
+    // If the voice fails before it has said anything, hand over to the rhythm hum
+    ut.onerror=()=>{ if(!spoken&&reciting&&opts.onFail){ onEnd=null; stop(); opts.onFail(); } else go(); };
+    rTimer=setTimeout(()=>{ if(!spoken) ut.onerror(); else go(); },Math.max(2500,it.dur*3));   // guard: some engines skip onend
     onTick&&onTick(it);
     root.speechSynthesis.speak(ut);
   };

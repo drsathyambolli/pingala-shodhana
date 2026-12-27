@@ -27,12 +27,15 @@ Dr Sathyam Bolli · PGDSCL, Karnataka Samskrit University & Central Sanskrit Uni
 | Core lakṣaṇas that scan in their own metre | **39 / 39** |
 | Gaṇa formula read correctly from the words | **38 / 39** (Pañcacāmara is defined by reference to Pramāṇikā, so there are no gaṇa words to read) |
 | Yati read correctly, among lakṣaṇas that state it | **14 / 14** |
+| The 15 metre examples of the author's thesis on Harkare (Table 1 of the ISCLS 2027 paper) | 13 given the metre named in the thesis, 2 of them with one flagged deviation each |
 | Python and JavaScript engines | identical results on the shared test verses (`tests/`) |
 | Recording alignment (synthetic chant, 76 akṣaras) | mean onset error 19 ms; 70 / 76 within 120 ms |
 
 ## Quick start
 
 **Web app:** open `index.html` (works from disk too) or the live link above.
+
+**One offline file:** `python3 tools/build_offline.py` writes `dist/Pingala-Shodhana.html`, which holds the whole app, data and fonts.
 
 **Python** (3.8+, no dependencies):
 
@@ -85,11 +88,15 @@ tests/                          shared test verses and Node tests (Python tests 
 
 ## Limitations
 
-- Recitation uses the speech voices installed on the device (for example “Google हिन्दी” in Chrome); without one, the app falls back to the rhythm hum.
+- Recitation uses the speech voices installed on the device (for example “Google हिन्दी” in Chrome); without one, the app falls back to the rhythm hum. The Google voices need the internet, so offline the app uses an installed voice or the hum.
 - Chando-Sahāyaka handles a-stem and ā-stem nouns from its kośa; other stems, verbs and compounds are left alone. Re-check sandhi at changed joints.
 - Lakṣaṇa-Yantra is rule-based; definitions by reference to another metre are not decoded.
 - Vedic metres are identified by akṣara count only; svara (accent) is not modelled.
 
+## Cite
+
+Bolli Sathyam. 2027. Piṅgala-Śodhana: Explaining Why a Sanskrit Verse Breaks Its Metre, with a Test on Harkare’s *Prabhāvatī-Pradyumnam*. Demonstration, 9th International Sanskrit Computational Linguistics Symposium (ISCLS 2027), Deccan College, Pune.
+
 ## Licence
 
-MIT (see `LICENSE`).
+MIT (see `LICENSE`). The bundled fonts are under the SIL Open Font License 1.1 (`app/fonts/`).

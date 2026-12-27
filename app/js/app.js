@@ -12,6 +12,8 @@ const CAT={sandhi:'Sandhi',kavisamaya:'Kavisamaya',arsa:'Ārṣa',textual:'Scrib
 const SAMPLES=[
  {label:'Sarasvatī-vandanā · Śārdūlavikrīḍita',text:'या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता\nया वीणावरदण्डमण्डितकरा या श्वेतपद्मासना।\nया ब्रह्माच्युतशङ्करप्रभृतिभिर्देवैः सदा वन्दिता\nसा मां पातु सरस्वती भगवती निःशेषजाड्यापहा॥'},
  {label:'Same verse with copying errors · diagnosis demo',text:'या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रवृता\nया वीणावरदण्डमण्डितकरा या श्वेतपद्मासना।\nया ब्रह्माच्युतशङ्करप्रभृतिभिर्देवैः सदा वन्दीता\nसा मां पातु सरस्वती भगवती निःशेषजाड्यापहा॥'},
+ {label:'Prabhāvatī-Pradyumnam 3/151, as in Figure 1 of the paper · Viyoginī, diagnosis',text:'न सहे विरहस्य यातनां\nतव घोशबहुतापदायिनी'},
+ {label:'Prabhāvatī-Pradyumnam 1/9, as in the paper · Indravajrā, diagnosis',text:'कार्या यथाशक्ति मया पितृणां'},
  {label:'Rāmāyaṇa 1.1.2 · Anuṣṭubh',text:'को न्वस्मिन् साम्प्रतं लोके गुणवान् कश्च वीर्यवान्।\nधर्मज्ञश्च कृतज्ञश्च सत्यवाक्यो दृढव्रतः॥'},
  {label:'Bhagavad Gītā 2.47 · IAST',text:"karmaṇy evādhikāras te mā phaleṣu kadācana |\nmā karmaphalahetur bhūr mā te saṅgo 'stv akarmaṇi ||"},
  {label:'Kumārasambhava 1.1 · Upajāti',text:'अस्त्युत्तरस्यां दिशि देवतात्मा हिमालयो नाम नगाधिराजः।\nपूर्वापरौ तोयनिधी वगाह्य स्थितः पृथिव्या इव मानदण्डः॥'},
@@ -70,6 +72,7 @@ const kindLabel={sama:'Samavṛtta',ardha:'Ardhasamavṛtta',visama:'Viṣamav�
 function analyse(){
   CH.stop();
   const segs=P.parseVerse(state.text), box=$('#result');
+  if(!/[\u0900-\u0d7f]/.test(state.text)&&/[fqwxz]/i.test(state.text)){ current=null; play.padas=[]; box.innerHTML='<div class="card empty">This does not look like Sanskrit in IAST. Write it as in <i>karmaṇy evādhikāras te</i>, or use Devanagari or Telugu script.</div>'; return; }
   if(!segs.length){ current=null; play.padas=[]; box.innerHTML='<div class="card empty">Type or paste a verse above, or choose a sample.</div>'; return; }
   const ranked=P.identify(segs,8);
   current={segs,ranked,chosen:0};
@@ -123,7 +126,7 @@ function renderAnalysis(){
 /* ---------- 2. Sahāyaka ---------- */
 let koshaLoading=null;
 function loadKosha(){ if(window.PS_KOSHA) return Promise.resolve(); if(koshaLoading) return koshaLoading;
-  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
+  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=5'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
 function fillMetreSelect(){
   const sel=$('#s-metre'), segs=P.parseVerse(state.sText), prev=sel.value;
   const near = segs.length? P.identify(segs,8).map(r=>r.M) : [];
@@ -149,7 +152,7 @@ async function runSahayaka(){
     <span class="pill ${r.base<0.3?'good':'warn'}">${r.base<0.3?'Draft already fits':`Draft: ${Math.round(r.base)} deviation${Math.round(r.base)===1?'':'s'}`}</span></div>${metreFacts(r.target)}
     <div class="small-note">Draft rhythm</div>${miniPattern(base.padas.map(p=>P.wstr(p.syls)),null,bad)}
     <div class="small-note">${r.suggestions.length} suggestion${r.suggestions.length===1?'':'s'} in ${Math.round(performance.now()-t0)} ms. Check sandhi at any changed joint before you use one.</div></div>`;
-  if(!r.suggestions.length) h+='<div class="card empty">No single or double edit improves this draft. Try another target metre, or rephrase the line that deviates most.</div>';
+  if(!r.suggestions.length) h+='<div class="card empty">No change of words improves this draft. This tool offers synonyms, particles and word order; it does not correct spellings, so a slip in vowel length, anusvāra or visarga has to be corrected in the draft. Otherwise try another target metre, or rephrase the line that deviates most.</div>';
   const origWords=new Set(state.sText.split(/\s+/));
   r.suggestions.forEach((s,i)=>{
     const sc=P.scoreMetre(r.target,P.parseVerse(s.text)); const b2=new Set(); sc.padas.forEach((p,pi)=>(p.mis||[]).forEach(k=>b2.add(pi+':'+k)));
@@ -242,6 +245,7 @@ function renderAbout(){
   const n=P.METRES.length;
   $('#about-body').innerHTML=`
   <h3 style="margin-top:0">Piṅgala-Śodhana · पिङ्गल-शोधनम्</h3>
+  <p class="small-note">Version 1.0, December 2026</p>
   <p>A sandhi-aware computational framework for detecting and explaining metrical anomalies in Sanskrit verse. Five tools work on one prosodic engine: <b>Śodhana</b> (scansion, identification among ${n.toLocaleString()} metres, and diagnosis), <b>chanting</b> in time with the scansion, <b>Chando-Sahāyaka</b> (metre repair for composers), <b>Lakṣaṇa-Yantra</b> (reading metre definitions from the śāstra) and the <b>Chandaḥ-kośa</b>.</p>
   <h3>How it reads a verse</h3>
   <ol><li>The verse is scanned as written, in saṃhitā. A short vowel before a conjunct is guru even across a word boundary, so sandhi is never undone before scanning.</li>
@@ -283,13 +287,14 @@ async function chant(padas,prefix){
         if(e){ const el=prefix?document.getElementById(`${prefix}-${e.pi}-${e.i}`):null; if(el){ el.classList.add('now'); nowEl=el; }
           $('#now-ak').textContent=e.s.dummy?(e.s.g?'ता':'त'):sylText(e.s); $('#now-meta').textContent=e.s.g?'guru · 2 mātrās':'laghu · 1 mātrā'; }
         else { $('#now-ak').textContent='–'; $('#now-meta').textContent='Press play to chant. Guru akṣaras last two mātrās, laghu one.'; } },
-      onEnd:()=>setPlayIcon(false)};
+      onEnd:()=>setPlayIcon(false),
+      onFail:()=>{ toast('The voice did not answer, so playing the rhythm hum. An online voice needs the internet.'); setPlayIcon(true); CH.play(padas,opts); }};
   const dummy=padas.some(p=>p.syls.some(s=>s.dummy));
   try{
     if(state.cmode==='voice'&&!dummy){
       const ok=await CH.recite(padas,opts);
       if(ok) return;
-      toast('No Hindi or Sanskrit voice on this device, so playing the rhythm hum. In Chrome, the “Google हिन्दी” voice works; on Windows add Hindi under Settings → Time & language → Speech.');
+      toast('No Hindi or Sanskrit voice on this device, so playing the rhythm hum. In Chrome with the internet, the “Google हिन्दी” voice works; for offline use on Windows add Hindi under Settings → Time & language → Speech.');
     }
     CH.play(padas,opts);
   }catch(err){ setPlayIcon(false); toast('Audio is not available in this browser.'); }
