@@ -25,4 +25,6 @@ t('Table 1 of the paper',()=>{ const V=[['malini',0,'विविधमणिम
   assert(E.identify('ईदृशोऽपि लभे तवाभुविसिंहसंहननो युवा',1)[0].score>=1); });
 t('Figure 1 of the paper, and the readings of the poem that remove both deviations',()=>{ const b=E.identify('न सहे विरहस्य यातनां\nतव घोशबहुतापदायिनी',1)[0]; assert.deepStrictEqual(b.padas.map(p=>p.mis),[[],[3]]); const h=E.diagnose(b); assert.strictEqual(h.length,2); assert(h.every(x=>x.cat==='textual'));
   assert.strictEqual(E.identify('न सहे विरहस्य यातनां\nतव घोरा बहुतापदायिनी',1)[0].score,0); assert.strictEqual(E.identify('कार्या यथाशक्ति मया पितॄणां',1)[0].score,0); });
+t('Vaitālīya needs its ra-la-ga ending',()=>{ const b=E.identify('षड्विषमेऽष्टौ समे कलास्ताश्च समे स्युर्नो निरन्तराः।\nन समात्र पराश्रिता कला वैतालीयेऽन्ते रलौ गुरुः॥',1)[0]; assert.strictEqual(b.M.id,'vaitaliya'); assert(b.score<0.3,b.score); // Vṛttaratnākara's own definition
+  const r=E.identify(verses[0].text,8); assert.strictEqual(r[0].M.id,'sardulavikridita'); assert(!r.some(x=>x.M.id==='vaitaliya'&&x.score<3)); });
 console.log(`\n${n} tests passed`);

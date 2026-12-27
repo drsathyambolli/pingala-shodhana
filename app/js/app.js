@@ -127,7 +127,7 @@ function renderAnalysis(){
 /* ---------- 2. Sahāyaka ---------- */
 let koshaLoading=null;
 function loadKosha(){ if(window.PS_KOSHA) return Promise.resolve(); if(koshaLoading) return koshaLoading;
-  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=6'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
+  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=7'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
 function fillMetreSelect(){
   const sel=$('#s-metre'), segs=P.parseVerse(state.sText), prev=sel.value;
   const near = segs.length? P.identify(segs,8).map(r=>r.M) : [];

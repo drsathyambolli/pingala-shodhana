@@ -137,7 +137,7 @@ const SPECIAL=[
  {id:'upagiti',iast:'Upagīti',dev:'उपगीतिः',kind:'jati',targets:[12,15,12,15],src:['core'],note:'Mātrā metre: 12 · 15 · 12 · 15 mātrās.'},
  {id:'udgiti',iast:'Udgīti',dev:'उद्गीतिः',kind:'jati',targets:[12,15,12,18],src:['core'],note:'Mātrā metre: 12 · 15 · 12 · 18 mātrās.'},
  {id:'aryagiti',iast:'Āryāgīti',dev:'आर्यागीतिः',kind:'jati',targets:[12,20,12,20],src:['core'],note:'Mātrā metre: 12 · 20 · 12 · 20 mātrās.'},
- {id:'vaitaliya',iast:'Vaitālīya',dev:'वैतालीयम्',kind:'jati',targets:[14,16,14,16],src:['core'],note:'Mātrā metre (Piṅgala, Jayadeva): 14 · 16 · 14 · 16 mātrās, each pāda ending in ra-la-ga.'},
+ {id:'vaitaliya',iast:'Vaitālīya',dev:'वैतालीयम्',kind:'jati',targets:[14,16,14,16],end:'GLGLG',src:['core'],note:'Mātrā metre (Piṅgala, Jayadeva): 14 · 16 · 14 · 16 mātrās, each pāda ending in ra-la-ga.'},
  {id:'matrasamaka',iast:'Mātrāsamaka (Pādākulaka)',dev:'मात्रासमकम्',kind:'jati',targets:[16,16,16,16],src:['core'],note:'Mātrā metre: 16 mātrās in every pāda.'},
  {id:'gayatri',iast:'Gāyatrī (Vedic)',dev:'गायत्री',kind:'vedic',targets:[8,8,8],src:['core'],note:'Vedic metre (Chandaḥsūtra): three pādas of 8 akṣaras; one akṣara less or more is nicṛt / bhurik.'},
  {id:'usnih',iast:'Uṣṇih (Vedic)',dev:'उष्णिक्',kind:'vedic',targets:[8,8,12],src:['core'],note:'Vedic metre: 8 + 8 + 12 akṣaras.'},
@@ -209,9 +209,12 @@ function anus(p){
 function scoreMetre(M, segs){
   if(M.kind==='jati'){
     const padas=arrange(segs,M.targets,true); let s=0;
-    padas.forEach(p=>{ const t=M.targets[p.exp], m=matra(p.syls), last=p.syls[p.syls.length-1]; let d=Math.abs(t-m); if(t-m===1&&last&&!last.g) d=0; p.score=d; p.lenOk=d===0; p.notes.push(`${m} mātrās (expected ${t})`); s+=d; });
+    padas.forEach(p=>{ const t=M.targets[p.exp], m=matra(p.syls), last=p.syls[p.syls.length-1]; let d=Math.abs(t-m); if(t-m===1&&last&&!last.g) d=0; p.score=d; p.lenOk=d===0; p.notes.push(`${m} mātrās (expected ${t})`);
+      // Vaitālīya: every pāda ends in ra-la-ga (ऽ।ऽ।ऽ); the last akṣara may be either
+      if(M.end){ const w=wstr(p.syls).slice(-M.end.length); let e=0; for(let i=0;i<M.end.length-1;i++) if(w[i]!==M.end[i]) e++; if(e){ p.score+=e; d+=e; p.lenOk=false; p.notes.push('should end in ra-la-ga (ऽ।ऽ।ऽ)'); } }
+      s+=d; });
     if(segs.reduce((a,x)=>a+x.length,0)<16) s+=6;
-    return {M,score:s+0.25,padas};
+    return {M,score:s+(M.end?0.2:0.25),padas};   // on a tie, the metre with the stricter definition comes first
   }
   if(M.kind==='vedic'){
     const padas=arrange(segs,M.targets,false); let s=1;
