@@ -1,7 +1,9 @@
 # Piṅgala-Śodhana · पिङ्गल-शोधनम्
 
 **A sandhi-aware computational framework for detecting and explaining metrical anomalies in Sanskrit verse.**
-One app with five tools: scansion and metre identification, diagnosis of *why* a verse deviates, chanting in time with the scansion, **Chando-Sahāyaka** (metre repair for composers) and **Lakṣaṇa-Yantra** (building metre entries from lakṣaṇa verses).
+It starts where metre identifiers and chanting apps end: with the verse that does **not** fit. It locates each fault, gives its likely cause, and helps set it right.
+
+The tools: **Śodhana** (scansion, metre identification and diagnosis of *why* a verse deviates), **Chando-Sahāyaka** (metre repair for composers), **Lakṣaṇa-Yantra** (building metre entries from lakṣaṇa verses) and the **Chandaḥ-kośa**. A separate **Listen** tab gives a simple rhythm guide; this is not a chanting app.
 
 **Live app:** https://drsathyambolli.github.io/pingala-shodhana/ (runs fully in the browser, no server)
 
@@ -14,11 +16,11 @@ Dr Sathyam Bolli · PGDSCL, Karnataka Samskrit University & Central Sanskrit Uni
 | Tool | What you get |
 |---|---|
 | **Śodhana** (scan & diagnose) | Akṣara-wise laghu/guru scansion of verse in Devanagari, IAST or Telugu; gaṇa grouping; mātrā counts; metre identification with fuzzy matching among 172 metres: samavṛtta from 1 to 26 akṣaras, eight daṇḍakas (27 to 48 akṣaras), ardhasama, viṣama, anuṣṭubh, upajāti, the mātrā metres (āryā family, vaitālīya, mātrāsamaka) and the Vedic metres of Piṅgala's Chandaḥsūtra (gāyatrī, uṣṇih, bṛhatī, virāj, paṅkti, triṣṭubh, jagatī, with nicṛt / bhurik); yati checked against real word breaks; anuṣṭubh rules with vipulā variants. Every deviation gets a categorised hypothesis (**sandhi**, **kavisamaya**, **ārṣa**, **scribal / OCR**) without changing the text. |
-| **Chant** | Recites the verse akṣara by akṣara with the device's Hindi / Sanskrit voice, guru held longer than laghu, over a tanpura drone; or a rhythm hum. Adjustable tempo and Sa; the current akṣara lights up. |
-| **Pāṭha** (real recordings) | Record a chant (yours or a teacher's) or load an audio file. The recording is lined up with the scansion automatically (pāda breaths anchored on silences, akṣara onsets placed by mātrā and snapped to consonant dips), then plays with each akṣara lighting up, at 0.5× / 0.75× without changing pitch. *Tap to sync* corrects the timing by hand; *Recite along* follows your own voice from the microphone; timings export as JSON. |
 | **Chando-Sahāyaka** (repair) | For composers: proposes edits that make a draft fit a metre while keeping its meaning: kośa synonyms of the same liṅga and case ending (with ṇatva), pāda-pūraṇa particles (च हि तु एव अपि वै खलु) and free word order. Every candidate is rescanned and ranked. |
 | **Lakṣaṇa-Yantra** | Reads a lakṣaṇa such as *मन्दाक्रान्ता जलधिषडगैर्म्भौ नतौ ताद्गुरू चेत्*: decodes the gaṇa words (म्भौ नतौ ताद्गुरू → म भ न त त ग ग) and the bhūta-saṅkhyā yati (जलधि-षड्-अगैः → 4 + 6 + 7), scans the verse itself, and accepts the metre only when definition and verse agree (*lakṣya = lakṣaṇa*). |
-| **Chandaḥ-kośa** | Browse and search all metres by name, gaṇa formula, L/G pattern, akṣara count, class (gāyatrī … utkṛti) and type; chant any pattern; add your own metres from Lakṣaṇa-Yantra. |
+| **Chandaḥ-kośa** | Browse and search all metres by name, gaṇa formula, L/G pattern, akṣara count, class (gāyatrī … utkṛti) and type; hear any pattern; add your own metres from Lakṣaṇa-Yantra. |
+| **Listen: rhythm guide** | Recites the verse akṣara by akṣara with the device's Hindi / Sanskrit voice, guru held longer than laghu, over a tanpura drone; or a rhythm hum. Adjustable tempo and Sa; the current akṣara lights up. |
+| **Listen: Pāṭha** (real recordings) | Record a chant (yours or a teacher's) or load an audio file. The recording is lined up with the scansion automatically (pāda breaths anchored on silences, akṣara onsets placed by mātrā and snapped to consonant dips), then plays with each akṣara lighting up, at 0.5× / 0.75× without changing pitch. *Tap to sync* corrects the timing by hand; *Recite along* follows your own voice from the microphone; timings export as JSON. |
 
 ## Evaluation
 
@@ -85,6 +87,10 @@ tools/metres_std.json           standard metres of the classical chandas texts, 
 tools/kosha_std.json            synonym sets for Chando-Sahāyaka
 tests/                          shared test verses and Node tests (Python tests in python/tests)
 ```
+
+## Related work
+
+For metre-aware chanting itself, see [Vāgdhenu](https://prathosh.in/vagdhenu/) by Prathosh A P (2026), a separate project. For metre identification, see Melnad, Goyal and Scharf (2015), Rajagopalan (2018) and Chandojñānam by Terdalkar and Bhattacharya (2023).
 
 ## Limitations
 

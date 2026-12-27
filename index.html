@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piṅgala-Śodhana</title>
-<meta name="description" content="Piṅgala-Śodhana: Sanskrit metre identification, anomaly diagnosis, chanting, metre repair (Chando-Sahāyaka) and lakṣaṇa reading (Lakṣaṇa-Yantra).">
-<link rel="stylesheet" href="app/css/app.css?v=6">
+<meta name="description" content="Piṅgala-Śodhana explains why a Sanskrit verse breaks its metre: diagnosis of each deviation, metre repair (Chando-Sahāyaka) and lakṣaṇa reading (Lakṣaṇa-Yantra).">
+<link rel="stylesheet" href="app/css/app.css?v=7">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="dev">पिङ्गल-शोधनम्</span><span class="lat">Piṅgala-Śodhana</span><span class="au">Dr Sathyam Bolli</span></div>
-    <p class="tagline">Scan a Sanskrit verse, identify its metre among <b id="metre-count">172</b> metres, see why it deviates, hear it chanted, repair it, and read metre definitions straight from the śāstra.</p>
+    <p class="tagline">Find out why a Sanskrit verse breaks its metre. Each fault is located, explained and set right, against <b id="metre-count">172</b> metres and the definitions of the śāstra.</p>
     <nav class="tabs" aria-label="Sections">
-      <a href="#sodhana" data-view="sodhana"><span class="d">शोधनम्</span>Scan &amp; diagnose</a>
+      <a href="#sodhana" data-view="sodhana"><span class="d">शोधनम्</span>Diagnose</a>
       <a href="#sahayaka" data-view="sahayaka"><span class="d">सहायकः</span>Repair</a>
       <a href="#laksana" data-view="laksana"><span class="d">लक्षणयन्त्रम्</span>Lakṣaṇa-Yantra</a>
       <a href="#kosa" data-view="kosa"><span class="d">छन्दःकोशः</span>Metres</a>
+      <a href="#sravana" data-view="sravana"><span class="d">श्रवणम्</span>Listen</a>
       <a href="#about" data-view="about"><span class="d">परिचयः</span>About</a>
     </nav>
   </header>
@@ -41,19 +42,6 @@
         <p class="hint">Type or paste in Devanagari, IAST or Telugu script. End pādas or half-verses with । ॥ or a new line. Keep the sandhi as written (saṃhitā): weights are counted across word boundaries.</p>
       </div>
       <div id="result" aria-live="polite"></div>
-      <div class="card input-card" id="patha">
-        <div class="row" style="justify-content:space-between"><h3>Pāṭha · chant with a real recording</h3><span class="small-note" id="p-status" role="status"></span></div>
-        <p class="hint">Record yourself or a teacher chanting this verse, or load an audio file. The app lines the recording up with the scansion and lights each akṣara as it is sung. Or press Recite along and chant: the highlight follows your voice.</p>
-        <div class="controls">
-          <button class="btn" id="p-rec">● Record</button>
-          <label class="btn" for="p-file">Load audio…</label><input type="file" id="p-file" accept="audio/*" hidden>
-          <button class="btn primary" id="p-play" disabled>▶ Play with highlighting</button>
-          <label class="row small-note" for="p-rate">Speed <select id="p-rate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select></label>
-          <button class="btn" id="p-tap" disabled>Tap to sync</button>
-          <button class="btn" id="p-follow">Recite along</button>
-          <button class="btn" id="p-export" disabled>Copy timings</button>
-        </div>
-      </div>
     </section>
 
     <!-- 2. Sahāyaka -->
@@ -101,7 +89,29 @@
       <div class="row" style="justify-content:center"><button class="btn" id="lib-more" hidden>Show more</button></div>
     </section>
 
-    <!-- 5. About -->
+    <!-- 5. Śravaṇa -->
+    <section class="view" id="view-sravana" hidden>
+      <div class="card input-card">
+        <h3>Listen to the rhythm · श्रवणम्</h3>
+        <p class="hint">A study aid: hear where the laghus and gurus of your verse fall, using the player at the foot of the page. It is a simple rhythm guide, not a model recitation. To change the verse, go to <a href="#sodhana">Diagnose</a>.</p>
+        <div id="listen-verse"></div>
+      </div>
+      <div class="card input-card" id="patha">
+        <div class="row" style="justify-content:space-between"><h3>Pāṭha · chant with a real recording</h3><span class="small-note" id="p-status" role="status"></span></div>
+        <p class="hint">Record yourself or a teacher chanting this verse, or load an audio file. The app lines the recording up with the scansion and lights each akṣara as it is sung. Or press Recite along and chant: the highlight follows your voice.</p>
+        <div class="controls">
+          <button class="btn" id="p-rec">● Record</button>
+          <label class="btn" for="p-file">Load audio…</label><input type="file" id="p-file" accept="audio/*" hidden>
+          <button class="btn primary" id="p-play" disabled>▶ Play with highlighting</button>
+          <label class="row small-note" for="p-rate">Speed <select id="p-rate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select></label>
+          <button class="btn" id="p-tap" disabled>Tap to sync</button>
+          <button class="btn" id="p-follow">Recite along</button>
+          <button class="btn" id="p-export" disabled>Copy timings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. About -->
     <section class="view" id="view-about" hidden>
       <div class="card prose" id="about-body"></div>
     </section>
@@ -112,7 +122,7 @@
   </footer>
 </div>
 
-<div class="player" role="region" aria-label="Chant player">
+<div class="player" id="player" hidden role="region" aria-label="Chant player">
   <div class="wrap">
     <button class="play" id="play" aria-label="Chant the verse"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <div class="now-box"><div class="now-ak" id="now-ak">–</div><div class="now-meta" id="now-meta">Press play to chant. Guru akṣaras last two mātrās, laghu one.</div></div>
@@ -131,12 +141,12 @@
   </div>
 </div>
 
-<script src="data/metres.js?v=6"></script>
-<script src="app/js/engine.js?v=6"></script>
-<script src="app/js/laksana.js?v=6"></script>
-<script src="app/js/sahayaka.js?v=6"></script>
-<script src="app/js/chant.js?v=6"></script>
-<script src="app/js/patha.js?v=6"></script>
-<script src="app/js/app.js?v=6"></script>
+<script src="data/metres.js?v=7"></script>
+<script src="app/js/engine.js?v=7"></script>
+<script src="app/js/laksana.js?v=7"></script>
+<script src="app/js/sahayaka.js?v=7"></script>
+<script src="app/js/chant.js?v=7"></script>
+<script src="app/js/patha.js?v=7"></script>
+<script src="app/js/app.js?v=7"></script>
 </body>
 </html>

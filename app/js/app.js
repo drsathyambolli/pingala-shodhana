@@ -26,7 +26,7 @@ const S_SAMPLE='धर्मज्ञश्च कृतज्ञश्च स�
 
 const state={cmode:'voice',voiceURI:'',view:'sodhana',script:'deva',text:'',sText:S_SAMPLE,lText:'',lName:'',tempo:0.3,sa:146.83,drone:true,clicks:false,user:[]};
 let current=null;          // {segs, ranked, chosen}
-let play={padas:[],prefix:'s'};
+let play={padas:[],prefix:'s'}, versePadas=[];   // versePadas: the verse on the Diagnose tab, also used by Listen
 function load(){ try{ Object.assign(state,JSON.parse(localStorage.getItem('pingala.v1')||'{}')); }catch(e){} }
 function save(){ try{ localStorage.setItem('pingala.v1',JSON.stringify({script:state.script,text:state.text,sText:state.sText,lText:state.lText,lName:state.lName,tempo:state.tempo,sa:state.sa,drone:state.drone,clicks:state.clicks,user:state.user,cmode:state.cmode,voiceURI:state.voiceURI})); }catch(e){} }
 let toastT; function toast(m,el='#toast'){ const t=$(el); if(!t) return; t.textContent=m; clearTimeout(toastT); toastT=setTimeout(()=>t.textContent='',4000); }
@@ -84,7 +84,7 @@ function renderAnalysis(){
   const known = current.chosen>0 || match.score<=Math.max(2,total*0.1);
   const isVedic = M.kind==='vedic';
   const padas = known? match.padas : segs.map((s,i)=>({syls:s,exp:i,strong:s.strong,mis:[],notes:[],lenOk:true}));
-  play={padas,prefix:'s'};
+  play={padas,prefix:'s'}; versePadas=padas;
   if(PA){ PA.setVerse(padas); if(PA.hasAudio()) PA.align(); }
   let h='<div class="card" style="display:grid;gap:8px">';
   if(known){
@@ -109,6 +109,7 @@ function renderAnalysis(){
       h+=`<div class="row"><button class="btn small" id="go-repair">Ask Chando-Sahāyaka for repairs</button></div></div>`;
     }
   }
+  if(known&&match.score<0.3&&!isVedic) h+='<div class="card diag"><h3>Why the verse deviates · निदानम्</h3><p class="small-note" style="margin:0">It does not: every akṣara agrees with the metre, so there is nothing to correct.</p></div>';
   h+=`<div class="legend"><span><i class="lL"></i>laghu · 1 mātrā · ।</span><span><i class="lG"></i>guru · 2 mātrās · ऽ</span><span><i class="ly"></i>yati</span><span style="color:var(--bad)">red outline = breaks the metre</span></div>`;
   padas.forEach((p,pi)=>{
     const syls=p.syls, m=P.matra(syls), notes=[...(p.notes||[])];
@@ -160,7 +161,7 @@ async function runSahayaka(){
     h+=`<div class="card sugg"><div class="row"><span class="pill ${s.score<0.3?'good':'warn'}">${s.score<0.3?'Fits the metre':`${Math.round(s.score)} deviation${Math.round(s.score)===1?'':'s'} left`}</span><span class="src">${esc(s.kind)}</span></div>
       <div class="txt">${txt}</div>${miniPattern(sc.padas.map(p=>P.wstr(p.syls)),null,b2)}
       <div class="chg">${s.changes.map(esc).join(' · ')}</div>
-      <div class="row"><button class="btn small" data-use="${i}">Use this</button><button class="btn small" data-chant="${i}">Chant</button></div></div>`;
+      <div class="row"><button class="btn small" data-use="${i}">Use this</button><button class="btn small" data-chant="${i}">Hear the rhythm</button></div></div>`;
   });
   box.innerHTML=h; box._sugg=r.suggestions; box._target=r.target;
 }
@@ -183,7 +184,7 @@ function runLaksana(){
     <dt>In the database</dt><dd>${match&&match.length?match.slice(0,5).map(m=>`<b>${esc(m.iast)}</b> <span class="small-note">${esc(m.dev)}</span>`).join(', '):'not found: a new metre for your collection'}</dd></dl>
     ${r.notes.length?`<div class="notes">${r.notes.map(n=>`<span class="note">${esc(n)}</span>`).join('')}</div>`:''}`;
   r.segs.forEach((s,pi)=>{ h+=stripHTML(s,{prefix:'l',pi,yati:pi===0?yPos:[]}); });
-  h+=`<div class="row"><button class="btn small" id="l-add" ${r.agree?'':'disabled'}>Add to my metres</button><button class="btn small" id="l-json">Copy as database entry</button><button class="btn small" id="l-chant">Chant the lakṣaṇa</button></div></div>`;
+  h+=`<div class="row"><button class="btn small" id="l-add" ${r.agree?'':'disabled'}>Add to my metres</button><button class="btn small" id="l-json">Copy as database entry</button><button class="btn small" id="l-chant">Hear the rhythm</button></div></div>`;
   box.innerHTML=h; box._r=r; play={padas:r.segs.map((s,i)=>({syls:s,exp:i,strong:s.strong})),prefix:'l'};
 }
 function laksanaEntry(r){
@@ -231,7 +232,7 @@ function renderLib(reset){
       ${M.note?`<div class="small-note">${esc(M.note)}</div>`:''}
       ${M.laksana?`<div class="laksana">${esc(M.laksana)}</div>`:''}
       <div class="row">${(M.src||[]).map(s=>`<span class="src">${esc(s)}</span>`).join('')}</div>
-      <div class="row">${M.pats&&M.kind!=='jati'?`<button class="btn small" data-pchant="${M.id}">Chant the pattern</button>`:''}${M.laksana?`<button class="btn small" data-ltry="${M.id}">Scan lakṣaṇa</button><button class="btn small" data-lread="${M.id}">Read in Yantra</button>`:''}</div></div>`;
+      <div class="row">${M.pats&&M.kind!=='jati'?`<button class="btn small" data-pchant="${M.id}">Hear the pattern</button>`:''}${M.laksana?`<button class="btn small" data-ltry="${M.id}">Scan lakṣaṇa</button><button class="btn small" data-lread="${M.id}">Read in Yantra</button>`:''}</div></div>`;
   }).join('')||'<div class="empty">No metre matches.</div>';
   $('#lib-more').hidden=list.length<=libShown;
 }
@@ -245,8 +246,11 @@ function renderAbout(){
   const n=P.METRES.length;
   $('#about-body').innerHTML=`
   <h3 style="margin-top:0">Piṅgala-Śodhana · पिङ्गल-शोधनम्</h3>
-  <p class="small-note">Version 1.0, December 2026</p>
-  <p>A sandhi-aware computational framework for detecting and explaining metrical anomalies in Sanskrit verse. Five tools work on one prosodic engine: <b>Śodhana</b> (scansion, identification among ${n.toLocaleString()} metres, and diagnosis), <b>chanting</b> in time with the scansion, <b>Chando-Sahāyaka</b> (metre repair for composers), <b>Lakṣaṇa-Yantra</b> (reading metre definitions from the śāstra) and the <b>Chandaḥ-kośa</b>.</p>
+  <p class="small-note">Version 1.1, December 2026</p>
+  <p>A sandhi-aware framework for detecting and <b>explaining</b> metrical anomalies in Sanskrit verse, for editors, teachers and composers. <b>Śodhana</b> finds the closest of ${n.toLocaleString()} metres and gives a reason for every deviation, <b>Chando-Sahāyaka</b> repairs a draft, <b>Lakṣaṇa-Yantra</b> reads metre definitions from the śāstra, and the <b>Chandaḥ-kośa</b> lists the metres.</p>
+  <h3>What it is for, and what it is not</h3>
+  <p>Many tools name the metre of a verse, and others join metre with chanting. This one begins where they end: with the verse that does <i>not</i> fit. It says which akṣara is at fault, whether sandhi, poetic licence, ārṣa usage or a copying slip is the likely cause, and what would set it right. It is not a chanting app. The Listen tab is only a rhythm guide.</p>
+  <p>For metre-aware chanting itself, see <a href="https://prathosh.in/vagdhenu/">Vāgdhenu</a> by Prathosh A P (Indian Institute of Science, Bengaluru, 2026), a separate project.</p>
   <h3>How it reads a verse</h3>
   <ol><li>The verse is scanned as written, in saṃhitā. A short vowel before a conjunct is guru even across a word boundary, so sandhi is never undone before scanning.</li>
   <li>Akṣaras get weights by the classical rules (long vowel, anusvāra, visarga, conjunct, closed pāda-final syllable). The pāda-final akṣara may be either.</li>
@@ -254,8 +258,8 @@ function renderAbout(){
   <li>For the closest metre, every deviation gets hypotheses: <span class="cat sandhi">Sandhi</span> <span class="cat kavisamaya">Kavisamaya</span> <span class="cat arsa">Ārṣa</span> <span class="cat textual">Scribal / OCR</span>. Yati is checked against real word breaks, which is where knowing the word boundaries matters.</li></ol>
   <h3>Lakṣaṇa-Yantra</h3>
   <p>A lakṣaṇa verse names its gaṇas in a coded vocabulary (म्भौ नतौ ताद्गुरू …) and its yati with number words (जलधि-षड्-अगैः = 4 · 6 · 7), and it is itself composed in the metre it defines. The Yantra reads both and accepts a metre only when they agree.</p>
-  <h3>Pāṭha</h3>
-  <p>Chanting with a real voice: record or load a recitation and the app lines it up with the scansion, so each akṣara lights up as it is sung. Recite along follows your own voice from the microphone.</p>
+  <h3>Listen</h3>
+  <p>Hear the laghu–guru rhythm, or use Pāṭha with a real voice: record or load a recitation and the app lines it up with the scansion, so each akṣara lights up as it is sung. Recite along follows your own voice from the microphone.</p>
   <h3>Chando-Sahāyaka</h3>
   <p>Proposes edits that make a draft fit a metre while keeping its meaning: kośa synonyms of the same liṅga and ending, pāda-pūraṇa particles, and word order. Every candidate is rescanned and ranked.</p>
   <h3>Author</h3>
@@ -264,20 +268,27 @@ function renderAbout(){
 }
 
 /* ---------- routing & wiring ---------- */
-const VIEWS=['sodhana','sahayaka','laksana','kosa','about'];
+function showPlayer(){ const on=state.view==='sravana'||CH.isPlaying(); $('#player').hidden=!on; document.body.classList.toggle('has-player',on); }
+function renderListen(){
+  play={padas:versePadas,prefix:'c'};
+  $('#listen-verse').innerHTML=versePadas.length?versePadas.map((p,pi)=>stripHTML(p.syls,{prefix:'c',pi})).join(''):'<div class="empty">Enter a verse on the Diagnose tab first.</div>';
+}
+const VIEWS=['sodhana','sahayaka','laksana','kosa','sravana','about'];
 function route(){
   let v=location.hash.replace('#','')||'sodhana'; if(!VIEWS.includes(v)) v='sodhana';
-  state.view=v; CH.stop();
+  state.view=v; CH.stop(); if(PA&&PA.playing()) $('#p-play').click(); if(following) $('#p-follow').click(); if(PA&&PA.isTapping()) PA.stop();
   VIEWS.forEach(x=>{ $('#view-'+x).hidden=x!==v; });
   document.querySelectorAll('nav.tabs a').forEach(a=>{ if(a.dataset.view===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(v==='sodhana'&&current) renderAnalysis();
   if(v==='sahayaka'){ fillMetreSelect(); loadKosha().catch(()=>{}); }
   if(v==='kosa') renderLib(false);
   if(v==='about') renderAbout();
+  if(v==='sravana') renderListen();
   if(v==='laksana'&&$('#l-result').innerHTML==='') runLaksana();
+  showPlayer();
 }
-function setPlayIcon(on){ $('#play').innerHTML=on?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('#play').setAttribute('aria-label',on?'Stop chanting':'Chant the verse'); }
-let nowEl=null;
+function setPlayIcon(on){ if(on){ $('#player').hidden=false; document.body.classList.add('has-player'); } else setTimeout(showPlayer,0); $('#play').innerHTML=on?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('#play').setAttribute('aria-label',on?'Stop chanting':'Chant the verse'); }
+let nowEl=null, following=false;
 async function chant(padas,prefix){
   if(CH.isPlaying()){ CH.stop(); return; }
   if(!padas||!padas.length){ toast('Nothing to chant yet.'); return; }
@@ -308,7 +319,7 @@ async function fillVoices(){
 
 /* ---------- Pāṭha wiring ---------- */
 function hl(it){ if(nowEl){ nowEl.classList.remove('now'); nowEl=null; }
-  if(it){ const el=document.getElementById(`s-${it.pi}-${it.i}`); if(el){ el.classList.add('now'); nowEl=el; if(el.getBoundingClientRect().top>window.innerHeight-160) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+  if(it){ const el=document.getElementById(`c-${it.pi}-${it.i}`); if(el){ el.classList.add('now'); nowEl=el; if(el.getBoundingClientRect().top>window.innerHeight-160) el.scrollIntoView({block:'center',behavior:'smooth'}); }
     $('#now-ak').textContent=sylText(it.s); $('#now-meta').textContent=it.s.g?'guru · 2 mātrās':'laghu · 1 mātrā'; }
   else { $('#now-ak').textContent='–'; } }
 const pst=m=>{ $('#p-status').textContent=m; };
@@ -330,7 +341,6 @@ function wirePatha(){
     if(PA.isTapping()){ PA.tap(); return; }
     CH.stop(); if(PA.startTap(+$('#p-rate').value,hl,()=>{ $('#p-tap').textContent='Tap to sync'; pst('Timing updated from your taps. Press Play to check.'); })){ $('#p-tap').textContent='Tap here at each akṣara (or Space)'; pst('Tap once at the start of every akṣara as you hear it.'); } };
   document.addEventListener('keydown',e=>{ if(e.code==='Space'&&PA.isTapping()){ e.preventDefault(); PA.tap(); } });
-  let following=false;
   $('#p-follow').onclick=async()=>{
     if(following){ following=false; PA.stopFollow(); $('#p-follow').textContent='Recite along'; hl(null); pst(''); return; }
     try{ CH.stop(); PA.stop(); await PA.startFollow(hl,()=>{ following=false; $('#p-follow').textContent='Recite along'; pst('Verse complete.'); }); following=true; $('#p-follow').textContent='■ Stop reciting'; pst('Listening… start chanting. Each akṣara lights up as you voice it.'); }catch(e){ micError(e); } };
@@ -346,7 +356,7 @@ function start(){
   const lens=[...new Set(P.METRES.filter(m=>m.kind==='sama').map(m=>m.lens[0]))].sort((a,b)=>a-b);
   $('#f-len').innerHTML='<option value="">Any length</option>'+lens.map(l=>`<option value="${l}">${l} akṣaras${P.CLASS[l]?' · '+P.CLASS[l]:''}</option>`).join('');
   const sel=$('#samples'); sel.innerHTML='<option value="">Load a sample verse…</option>'+SAMPLES.map((s,i)=>`<option value="${i}">${esc(s.label)}</option>`).join('');
-  if(!state.text) state.text=SAMPLES[0].text;
+  if(!state.text) state.text=SAMPLES[2].text;   // open on a verse with something to explain
   $('#verse').value=state.text; $('#script').value=state.script; $('#s-verse').value=state.sText;
   const core=CORE(); $('#l-samples').innerHTML='<option value="">Load a lakṣaṇa…</option>'+core.map(m=>`<option value="${m.id}">${esc(m.iast)}</option>`).join('');
   if(!state.lText){ const m=core.find(x=>x.id==='mandakranta')||core[0]; state.lText=m.laksana; state.lName=m.dev; }
@@ -357,7 +367,7 @@ function start(){
   sel.addEventListener('change',()=>{ if(sel.value==='') return; state.text=SAMPLES[+sel.value].text; $('#verse').value=state.text; save(); analyse(); sel.value=''; });
   $('#script').onchange=e=>{ state.script=e.target.value; save(); if(current) renderAnalysis(); if(state.view==='laksana') runLaksana(); };
   $('#clear').onclick=()=>{ state.text=''; $('#verse').value=''; save(); analyse(); $('#verse').focus(); };
-  $('#copy').onclick=()=>{ if(!current) return; const m=current.ranked[current.chosen]; const lines=play.padas.map(p=>p.syls.map(sylText).join(' ')+'\n'+p.syls.map(s=>s.g?'ऽ':'।').join(' '));
+  $('#copy').onclick=()=>{ if(!current) return; const m=current.ranked[current.chosen]; const lines=versePadas.map(p=>p.syls.map(sylText).join(' ')+'\n'+p.syls.map(s=>s.g?'ऽ':'।').join(' '));
     const txt=`${m.M.dev} (${m.M.iast})\n\n`+lines.join('\n\n'); if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('Scansion copied.'),()=>toast('Copy was blocked by the browser.')); };
   const toRepair=()=>{ state.sText=state.text.replace(/[।॥|]/g,'').replace(/[ \t]+\n/g,'\n').trim(); $('#s-verse').value=state.sText; save(); location.hash='sahayaka';
     setTimeout(()=>{ if(current){ const id=current.ranked[current.chosen].M.id; fillMetreSelect(); if([...$('#s-metre').options].some(o=>o.value===id)) $('#s-metre').value=id; } runSahayaka(); },30); };
@@ -366,7 +376,7 @@ function start(){
   $('#s-verse').addEventListener('input',e=>{ state.sText=e.target.value; save(); clearTimeout(deb); deb=setTimeout(fillMetreSelect,400); });
   $('#s-run').onclick=runSahayaka;
   $('#s-result').addEventListener('click',e=>{ const box=$('#s-result'); const u=e.target.closest('[data-use]'), c=e.target.closest('[data-chant]');
-    if(u){ const s=box._sugg[+u.dataset.use]; state.sText=s.text; $('#s-verse').value=s.text; state.text=s.text; $('#verse').value=s.text; save(); analyse(); toast('Applied. The Scan tab shows the new verse.','#s-status'); }
+    if(u){ const s=box._sugg[+u.dataset.use]; state.sText=s.text; $('#s-verse').value=s.text; state.text=s.text; $('#verse').value=s.text; save(); analyse(); toast('Applied. The Diagnose tab shows the new verse.','#s-status'); }
     if(c){ const s=box._sugg[+c.dataset.chant]; const sc=P.scoreMetre(box._target,P.parseVerse(s.text)); chant(sc.padas,null); } });
   $('#l-text').addEventListener('input',e=>{ state.lText=e.target.value; save(); });
   $('#l-name').addEventListener('input',e=>{ state.lName=e.target.value; save(); });
