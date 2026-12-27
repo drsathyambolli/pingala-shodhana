@@ -27,4 +27,8 @@ t('Figure 1 of the paper, and the readings of the poem that remove both deviatio
   assert.strictEqual(E.identify('न सहे विरहस्य यातनां\nतव घोरा बहुतापदायिनी',1)[0].score,0); assert.strictEqual(E.identify('कार्या यथाशक्ति मया पितॄणां',1)[0].score,0); });
 t('Vaitālīya needs its ra-la-ga ending',()=>{ const b=E.identify('षड्विषमेऽष्टौ समे कलास्ताश्च समे स्युर्नो निरन्तराः।\nन समात्र पराश्रिता कला वैतालीयेऽन्ते रलौ गुरुः॥',1)[0]; assert.strictEqual(b.M.id,'vaitaliya'); assert(b.score<0.3,b.score); // Vṛttaratnākara's own definition
   const r=E.identify(verses[0].text,8); assert.strictEqual(r[0].M.id,'sardulavikridita'); assert(!r.some(x=>x.M.id==='vaitaliya'&&x.score<3)); });
+t('confidence of the hypotheses',()=>{ const c=(id,x)=>E.diagnose(E.identify(x,8).find(r=>r.M.id===id)).map(h=>h.cat+':'+h.conf);
+  assert.deepStrictEqual(c('viyogini','न सहे विरहस्य यातनां\nतव घोशबहुतापदायिनी'),['textual:possible','textual:unclear']);
+  assert(E.identify('कः खगौघाङचिच्छौजा झाञ्ज्ञोऽटौठीडडण्ढणः',3).every(r=>r.score<=3.5||E.diagnose(r).every(h=>h.conf==='unclear')));
+  for(const v of verses) for(const r of E.identify(v.text,8)) for(const h of E.diagnose(r)) assert(['likely','possible','unclear'].includes(h.conf)); });
 console.log(`\n${n} tests passed`);

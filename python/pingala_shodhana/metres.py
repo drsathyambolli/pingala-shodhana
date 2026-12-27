@@ -300,6 +300,7 @@ class Hypothesis:
     position: Optional[int]
     category: str        # sandhi | kavisamaya | arsa | textual | licence
     text: str
+    confidence: str = 'unclear'   # likely | possible | unclear: fixed rules, not measured probabilities
 
 
 def diagnose(match: Match) -> List[Hypothesis]:
@@ -319,6 +320,9 @@ def diagnose(match: Match) -> List[Hypothesis]:
                     hyps += _explain_position(pi, sy, i, want)
         elif not p.len_ok:
             hyps += _explain_length(pi, p, match.metre)
+    if match.score > 3.5:   # so many deviations that the metre itself is in doubt
+        for h in hyps:
+            h.confidence = 'unclear'
     return hyps
 
 
@@ -329,30 +333,30 @@ def _explain_position(pi: int, sy: List[Syl], i: int, want: str) -> List[Hypothe
     ak = s.dev()
     if s.g and want == 'L':
         if s.m:
-            out.append(Hypothesis(pi, i, 'textual', f'“{ak}” is guru only because of the anusvāra; an extra anusvāra (ं) is a common scribal or OCR error.'))
+            out.append(Hypothesis(pi, i, 'textual', f'“{ak}” is guru only because of the anusvāra; an extra anusvāra (ं) is a common scribal or OCR error.', 'possible'))
         if s.h:
-            out.append(Hypothesis(pi, i, 'sandhi', f'“{ak}” is guru because of the visarga; check the visarga-sandhi before the next word.'))
+            out.append(Hypothesis(pi, i, 'sandhi', f'“{ak}” is guru because of the visarga; check the visarga-sandhi before the next word.', 'possible'))
         if s.v in ('ī', 'ū', 'ṝ'):
-            out.append(Hypothesis(pi, i, 'textual', f'Long vowel in “{ak}”; the short vowel would give the expected laghu (vowel-length slip in copying or OCR).'))
+            out.append(Hypothesis(pi, i, 'textual', f'Long vowel in “{ak}”; the short vowel would give the expected laghu (vowel-length slip in copying or OCR).', 'possible'))
         if s.v in ('e', 'o', 'ai', 'au'):
-            out.append(Hypothesis(pi, i, 'licence', f'“{ak}” contains {s.v}, which is always long; the reading itself has to differ here.'))
+            out.append(Hypothesis(pi, i, 'licence', f'“{ak}” contains {s.v}, which is always long; the reading itself has to differ here.', 'unclear'))
         if s.v not in ('ā', 'ī', 'ū', 'ṝ', 'ḹ', 'e', 'ai', 'o', 'au') and not s.m and not s.h and s.after >= 2 and nxt is not None:
             cl = ''.join(s.coda + nxt.on)
             if s.wb:
                 if nxt.on[:2] in (['p', 'r'], ['h', 'r'], ['b', 'r'], ['k', 'r']) and not s.coda:
-                    out.append(Hypothesis(pi, i, 'kavisamaya', f'The next word begins with “{cl}”: by kavisamaya a short vowel before pr / hr / br / kr may stay laghu.'))
+                    out.append(Hypothesis(pi, i, 'kavisamaya', f'The next word begins with “{cl}”: by kavisamaya a short vowel before pr / hr / br / kr may stay laghu.', 'likely'))
                 elif s.coda:
-                    out.append(Hypothesis(pi, i, 'sandhi', f"This word's final consonant meets the next word (“{cl}”) and makes “{ak}” guru by position; check the word division or sandhi choice."))
+                    out.append(Hypothesis(pi, i, 'sandhi', f"This word's final consonant meets the next word (“{cl}”) and makes “{ak}” guru by position; check the word division or sandhi choice.", 'possible'))
                 else:
-                    out.append(Hypothesis(pi, i, 'sandhi', f'The next word starts with the conjunct “{cl}”, which makes the short “{ak}” guru by position.'))
+                    out.append(Hypothesis(pi, i, 'sandhi', f'The next word starts with the conjunct “{cl}”, which makes the short “{ak}” guru by position.', 'possible'))
             else:
-                out.append(Hypothesis(pi, i, 'textual', f'The conjunct “{cl}” after “{ak}” makes it guru; a misplaced halant (्) in the source or OCR would cause this.'))
+                out.append(Hypothesis(pi, i, 'textual', f'The conjunct “{cl}” after “{ak}” makes it guru; a misplaced halant (्) in the source or OCR would cause this.', 'possible'))
     elif not s.g and want == 'G':
         if s.v in ('a', 'i', 'u', 'ṛ'):
-            out.append(Hypothesis(pi, i, 'textual', f'Short vowel in “{ak}”; the source may have the long vowel (vowel-length slip).'))
-        out.append(Hypothesis(pi, i, 'textual', f'“{ak}” is laghu; a lost anusvāra / visarga or a lost conjunct after it would make it guru.'))
+            out.append(Hypothesis(pi, i, 'textual', f'Short vowel in “{ak}”; the source may have the long vowel (vowel-length slip).', 'possible'))
+        out.append(Hypothesis(pi, i, 'textual', f'“{ak}” is laghu; a lost anusvāra / visarga or a lost conjunct after it would make it guru.', 'unclear'))
         if s.wb and nxt is not None and len(nxt.on) == 1:
-            out.append(Hypothesis(pi, i, 'sandhi', f'Word boundary after “{ak}”: a different sandhi (for example a retained final consonant) would close the syllable.'))
+            out.append(Hypothesis(pi, i, 'sandhi', f'Word boundary after “{ak}”: a different sandhi (for example a retained final consonant) would close the syllable.', 'possible'))
     return out
 
 
@@ -365,13 +369,13 @@ def _explain_length(pi: int, p: Pada, m: Metre) -> List[Hypothesis]:
         return out
     diff = len(sy) - want
     if diff > 0:
-        for k in range(len(sy) - 1):
-            if sy[k].wb and not sy[k].coda and not sy[k + 1].on:
-                out.append(Hypothesis(pi, k + 1, 'arsa', f'Vowel hiatus between “{sy[k].dev()}” and “{sy[k + 1].dev()}”: applying vowel sandhi would remove one akṣara; keeping the hiatus is an ārṣa usage.'))
+        hiatus = [k for k in range(len(sy) - 1) if sy[k].wb and not sy[k].coda and not sy[k + 1].on]
+        for k in hiatus:
+            out.append(Hypothesis(pi, k + 1, 'arsa', f'Vowel hiatus between “{sy[k].dev()}” and “{sy[k + 1].dev()}”: applying vowel sandhi would remove one akṣara; keeping the hiatus is an ārṣa usage.', 'likely' if len(hiatus) == diff else 'possible'))
         out.append(Hypothesis(pi, None, 'textual', f'{diff} extra akṣara(s): a particle (ca, hi, tu, eva) may have been added, or a line break is misplaced.'))
     else:
         for k, s in enumerate(sy):
             if s.avag:
-                out.append(Hypothesis(pi, k, 'arsa', f'Avagraha after “{s.dev()}”: reading the elided a (ārṣa / chāndasa) adds one akṣara.'))
+                out.append(Hypothesis(pi, k, 'arsa', f'Avagraha after “{s.dev()}”: reading the elided a (ārṣa / chāndasa) adds one akṣara.', 'likely' if sum(1 for x in sy if x.avag) == -diff else 'possible'))
         out.append(Hypothesis(pi, None, 'textual', f'{-diff} akṣara(s) missing: a word or particle may have been dropped (scribal omission), or a line break is misplaced.'))
     return out

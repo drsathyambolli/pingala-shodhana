@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pingala-shodhana"
-version = "1.1.0"
+version = "1.2.0"
 description = "Sanskrit metre identification, anomaly diagnosis, metre repair (Chando-Sahāyaka) and lakṣaṇa reading (Lakṣaṇa-Yantra)"
 readme = "README.md"
 license = {text = "MIT"}

@@ -15,7 +15,7 @@ Dr Sathyam Bolli · PGDSCL, Karnataka Samskrit University & Central Sanskrit Uni
 
 | Tool | What you get |
 |---|---|
-| **Śodhana** (scan & diagnose) | Akṣara-wise laghu/guru scansion of verse in Devanagari, IAST or Telugu; gaṇa grouping; mātrā counts; metre identification with fuzzy matching among 172 metres: samavṛtta from 1 to 26 akṣaras, eight daṇḍakas (27 to 48 akṣaras), ardhasama, viṣama, anuṣṭubh, upajāti, the mātrā metres (āryā family, vaitālīya, mātrāsamaka) and the Vedic metres of Piṅgala's Chandaḥsūtra (gāyatrī, uṣṇih, bṛhatī, virāj, paṅkti, triṣṭubh, jagatī, with nicṛt / bhurik); yati checked against real word breaks; anuṣṭubh rules with vipulā variants. Every deviation gets a categorised hypothesis (**sandhi**, **kavisamaya**, **ārṣa**, **scribal / OCR**) without changing the text. |
+| **Śodhana** (scan & diagnose) | Akṣara-wise laghu/guru scansion of verse in Devanagari, IAST or Telugu; gaṇa grouping; mātrā counts; metre identification with fuzzy matching among 172 metres: samavṛtta from 1 to 26 akṣaras, eight daṇḍakas (27 to 48 akṣaras), ardhasama, viṣama, anuṣṭubh, upajāti, the mātrā metres (āryā family, vaitālīya, mātrāsamaka) and the Vedic metres of Piṅgala's Chandaḥsūtra (gāyatrī, uṣṇih, bṛhatī, virāj, paṅkti, triṣṭubh, jagatī, with nicṛt / bhurik); yati checked against real word breaks; anuṣṭubh rules with vipulā variants. Every deviation gets a categorised hypothesis (**sandhi**, **kavisamaya**, **ārṣa**, **scribal / OCR**) without changing the text, marked *likely*, *possible* or *unclear* by fixed rules (not measured probabilities). |
 | **Chando-Sahāyaka** (repair) | For composers: proposes edits that make a draft fit a metre while keeping its meaning: kośa synonyms of the same liṅga and case ending (with ṇatva), pāda-pūraṇa particles (च हि तु एव अपि वै खलु) and free word order. Every candidate is rescanned and ranked. |
 | **Lakṣaṇa-Yantra** | Reads a lakṣaṇa such as *मन्दाक्रान्ता जलधिषडगैर्म्भौ नतौ ताद्गुरू चेत्*: decodes the gaṇa words (म्भौ नतौ ताद्गुरू → म भ न त त ग ग) and the bhūta-saṅkhyā yati (जलधि-षड्-अगैः → 4 + 6 + 7), scans the verse itself, and accepts the metre only when definition and verse agree (*lakṣya = lakṣaṇa*). |
 | **Chandaḥ-kośa** | Browse and search all metres by name, gaṇa formula, L/G pattern, akṣara count, class (gāyatrī … utkṛti) and type; hear any pattern; add your own metres from Lakṣaṇa-Yantra. |
@@ -90,7 +90,7 @@ tests/                          shared test verses and Node tests (Python tests 
 
 ## Related work
 
-For metre-aware chanting itself, see [Vāgdhenu](https://prathosh.in/vagdhenu/) by Prathosh A P (2026), a separate project. For metre identification, see Melnad, Goyal and Scharf (2015), Rajagopalan (2018) and Chandojñānam by Terdalkar and Bhattacharya (2023).
+For metre-aware chanting itself, see [Vāgdhenu](https://prathosh.in/vagdhenu/) by Prathosh A P (2026), a separate project. Its chant tutor, [Vāgbodhinī](https://prathosh.in/vagbodhini/), is linked from the Listen tab, and its practice of abstaining when evidence is mixed prompted the *unclear* label here. No code from either project is used. For metre identification, see Melnad, Goyal and Scharf (2015), Rajagopalan (2018) and Chandojñānam by Terdalkar and Bhattacharya (2023).
 
 ## Limitations
 

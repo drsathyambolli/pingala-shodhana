@@ -7,6 +7,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const PADA_DEV=['प्रथमः पादः','द्वितीयः पादः','तृतीयः पादः','चतुर्थः पादः'];
 const GANA_DEV={LGG:'य',GGG:'म',GGL:'त',GLG:'र',LGL:'ज',GLL:'भ',LLL:'न',LLG:'स'};
 const SPECIAL_IDS=['anustubh','upajati','vamsopajati','arya','giti','upagiti','udgiti','aryagiti','vaitaliya','matrasamaka','gayatri','usnih','brhati','virat','pankti-vedic','tristubh','jagati-vedic'];
+const CONF={likely:'Likely',possible:'Possible',unclear:'Unclear'};
 const CAT={sandhi:'Sandhi',kavisamaya:'Kavisamaya',arsa:'Ārṣa',textual:'Scribal / OCR',licence:'Reading'};
 
 const SAMPLES=[
@@ -104,8 +105,8 @@ function renderAnalysis(){
   if(known&&match.score>=0.3&&!isVedic){
     const hyps=P.diagnose(match);
     if(hyps.length){
-      h+=`<div class="card diag"><h3>Why the verse deviates · निदानम्</h3><p class="small-note" style="margin:0">Hypotheses for each deviation, from the commonest causes in manuscripts and digital texts. The verse itself is not changed.</p>`;
-      hyps.forEach(x=>{ h+=`<div class="hyp"><span class="cat ${x.cat}">${CAT[x.cat]}</span><span>${x.pi!=null?`<b>${PADA_DEV[match.padas[x.pi].exp%4]||'pāda'}${x.i!=null?`, akṣara ${x.i+1}`:''}:</b> `:''}${esc(x.text)}</span></div>`; });
+      h+=`<div class="card diag"><h3>Why the verse deviates · निदानम्</h3><p class="small-note" style="margin:0">Hypotheses for each deviation, from the commonest causes in manuscripts and digital texts. The verse itself is not changed. <b>Likely</b>: a known convention or join in the text accounts for it. <b>Possible</b>: one small change would mend it, but the text does not prove it. <b>Unclear</b>: no single cause can be named.</p>`;
+      hyps.forEach(x=>{ h+=`<div class="hyp"><span class="cat ${x.cat}">${CAT[x.cat]}</span><span><span class="conf ${x.conf}">${CONF[x.conf]}</span> ${x.pi!=null?`<b>${PADA_DEV[match.padas[x.pi].exp%4]||'pāda'}${x.i!=null?`, akṣara ${x.i+1}`:''}:</b> `:''}${esc(x.text)}</span></div>`; });
       h+=`<div class="row"><button class="btn small" id="go-repair">Ask Chando-Sahāyaka for repairs</button></div></div>`;
     }
   }
@@ -127,7 +128,7 @@ function renderAnalysis(){
 /* ---------- 2. Sahāyaka ---------- */
 let koshaLoading=null;
 function loadKosha(){ if(window.PS_KOSHA) return Promise.resolve(); if(koshaLoading) return koshaLoading;
-  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=7'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
+  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=8'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
 function fillMetreSelect(){
   const sel=$('#s-metre'), segs=P.parseVerse(state.sText), prev=sel.value;
   const near = segs.length? P.identify(segs,8).map(r=>r.M) : [];
@@ -246,16 +247,16 @@ function renderAbout(){
   const n=P.METRES.length;
   $('#about-body').innerHTML=`
   <h3 style="margin-top:0">Piṅgala-Śodhana · पिङ्गल-शोधनम्</h3>
-  <p class="small-note">Version 1.1, December 2026</p>
+  <p class="small-note">Version 1.2, December 2026</p>
   <p>A sandhi-aware framework for detecting and <b>explaining</b> metrical anomalies in Sanskrit verse, for editors, teachers and composers. <b>Śodhana</b> finds the closest of ${n.toLocaleString()} metres and gives a reason for every deviation, <b>Chando-Sahāyaka</b> repairs a draft, <b>Lakṣaṇa-Yantra</b> reads metre definitions from the śāstra, and the <b>Chandaḥ-kośa</b> lists the metres.</p>
   <h3>What it is for, and what it is not</h3>
   <p>Many tools name the metre of a verse, and others join metre with chanting. This one begins where they end: with the verse that does <i>not</i> fit. It says which akṣara is at fault, whether sandhi, poetic licence, ārṣa usage or a copying slip is the likely cause, and what would set it right. It is not a chanting app. The Listen tab is only a rhythm guide.</p>
-  <p>For metre-aware chanting itself, see <a href="https://prathosh.in/vagdhenu/">Vāgdhenu</a> by Prathosh A P (Indian Institute of Science, Bengaluru, 2026), a separate project.</p>
+  <p>For metre-aware chanting itself, see <a href="https://prathosh.in/vagdhenu/">Vāgdhenu</a> by Prathosh A P (Indian Institute of Science, Bengaluru, 2026), a separate project. Its chant tutor, <a href="https://prathosh.in/vagbodhini/">Vāgbodhinī</a>, is linked from the Listen tab.</p>
   <h3>How it reads a verse</h3>
   <ol><li>The verse is scanned as written, in saṃhitā. A short vowel before a conjunct is guru even across a word boundary, so sandhi is never undone before scanning.</li>
   <li>Akṣaras get weights by the classical rules (long vowel, anusvāra, visarga, conjunct, closed pāda-final syllable). The pāda-final akṣara may be either.</li>
   <li>Lines are cut into pādas to fit each candidate metre (a line may hold one, two or four pādas) and compared syllable by syllable. Anuṣṭubh is checked by its rules (5th laghu, 6th guru, 7th by pāda, vipulā variants), and the Āryā family by mātrā counts.</li>
-  <li>For the closest metre, every deviation gets hypotheses: <span class="cat sandhi">Sandhi</span> <span class="cat kavisamaya">Kavisamaya</span> <span class="cat arsa">Ārṣa</span> <span class="cat textual">Scribal / OCR</span>. Yati is checked against real word breaks, which is where knowing the word boundaries matters.</li></ol>
+  <li>For the closest metre, every deviation gets hypotheses: <span class="cat sandhi">Sandhi</span> <span class="cat kavisamaya">Kavisamaya</span> <span class="cat arsa">Ārṣa</span> <span class="cat textual">Scribal / OCR</span>. Each is marked likely, possible or unclear by fixed rules. These labels are not measured probabilities. The idea of saying “unclear” rather than blaming an akṣara wrongly was prompted by Vāgbodhinī. Yati is checked against real word breaks, which is where knowing the word boundaries matters.</li></ol>
   <h3>Lakṣaṇa-Yantra</h3>
   <p>A lakṣaṇa verse names its gaṇas in a coded vocabulary (म्भौ नतौ ताद्गुरू …) and its yati with number words (जलधि-षड्-अगैः = 4 · 6 · 7), and it is itself composed in the metre it defines. The Yantra reads both and accepts a metre only when they agree.</p>
   <h3>Listen</h3>
@@ -392,6 +393,8 @@ function start(){
     if(p){ const M=P.METRES.find(m=>m.id===p.dataset.pchant); chant(patternPadas(M),null); }
     if(t){ const M=P.METRES.find(m=>m.id===t.dataset.ltry); state.text=M.laksana; $('#verse').value=M.laksana; save(); location.hash='sodhana'; analyse(); window.scrollTo({top:0}); }
     if(r){ const M=P.METRES.find(m=>m.id===r.dataset.lread); state.lText=M.laksana; state.lName=M.dev; $('#l-text').value=M.laksana; $('#l-name').value=M.dev; save(); location.hash='laksana'; runLaksana(); window.scrollTo({top:0}); } });
+  $('#to-tutor').onclick=()=>{ if(navigator.onLine===false){ toast('You are offline. This website needs the internet.','#t-status'); return false; }
+    if(navigator.clipboard&&state.text.trim()) navigator.clipboard.writeText(state.text).then(()=>toast('Verse copied. Paste it there.','#t-status'),()=>toast('Copy was blocked. Copy the verse from the Diagnose tab.','#t-status')); };
   $('#play').onclick=()=>chant(play.padas,play.prefix);
   $('#tempo').oninput=e=>{ state.tempo=+e.target.value; save(); };
   $('#sa').onchange=e=>{ state.sa=+e.target.value; save(); };

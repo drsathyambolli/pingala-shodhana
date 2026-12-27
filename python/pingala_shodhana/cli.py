@@ -51,7 +51,7 @@ def main(argv=None) -> int:
             print(f'{r.metre.iast} ({r.metre.dev})  deviations: {r.score:g}')
         best = res[0]
         for h in diagnose(best):
-            print(f'  [{h.category}] pāda {h.pada + 1}{"" if h.position is None else f", akṣara {h.position + 1}"}: {h.text}')
+            print(f'  [{h.category}, {h.confidence}] pāda {h.pada + 1}{"" if h.position is None else f", akṣara {h.position + 1}"}: {h.text}')
     elif args.cmd == 'laksana':
         r = read_laksana(text, args.name)
         print('scans      :', ' | '.join(r.scanned))

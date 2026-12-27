@@ -249,38 +249,45 @@ function identify(segs, top=6){
 }
 
 /* ---------------- diagnosis: why does the verse deviate? ---------------- */
+/* How far the text itself supports a hypothesis. These are fixed rules, not measured probabilities.
+   likely:   a recognised convention or join in the text accounts exactly for the deviation
+   possible: one small change would mend it, but nothing in the text shows that the change is right
+   unclear:  no particular cause can be singled out, or the verse deviates so much that the metre is in doubt */
+const DOUBT=3;
 function explainPosition(pi, sy, i, want){
   const s=sy[i], nxt=sy[i+1], ak=sylDev(s), out=[];
   if(s.g&&want==='L'){
-    if(s.m) out.push({pi,i,cat:'textual',text:`“${ak}” is guru only because of the anusvāra; an extra anusvāra (ं) is a common scribal or OCR error.`});
-    if(s.h) out.push({pi,i,cat:'sandhi',text:`“${ak}” is guru because of the visarga; check the visarga-sandhi before the next word.`});
-    if(['ī','ū','ṝ'].includes(s.v)) out.push({pi,i,cat:'textual',text:`Long vowel in “${ak}”; the short vowel would give the expected laghu (vowel-length slip in copying or OCR).`});
-    if(['e','o','ai','au'].includes(s.v)) out.push({pi,i,cat:'licence',text:`“${ak}” contains ${s.v}, which is always long; the reading itself has to differ here.`});
+    if(s.m) out.push({pi,i,cat:'textual',conf:'possible',text:`“${ak}” is guru only because of the anusvāra; an extra anusvāra (ं) is a common scribal or OCR error.`});
+    if(s.h) out.push({pi,i,cat:'sandhi',conf:'possible',text:`“${ak}” is guru because of the visarga; check the visarga-sandhi before the next word.`});
+    if(['ī','ū','ṝ'].includes(s.v)) out.push({pi,i,cat:'textual',conf:'possible',text:`Long vowel in “${ak}”; the short vowel would give the expected laghu (vowel-length slip in copying or OCR).`});
+    if(['e','o','ai','au'].includes(s.v)) out.push({pi,i,cat:'licence',conf:'unclear',text:`“${ak}” contains ${s.v}, which is always long; the reading itself has to differ here.`});
     if(!LONG.has(s.v)&&!s.m&&!s.h&&s.after>=2&&nxt){
       const cl=[...s.coda,...nxt.on].join('');
       if(s.wb){
-        if(!s.coda.length&&['pr','hr','br','kr'].includes(nxt.on.slice(0,2).join(''))) out.push({pi,i,cat:'kavisamaya',text:`The next word begins with “${cl}”: by kavisamaya a short vowel before pr / hr / br / kr may stay laghu.`});
-        else if(s.coda.length) out.push({pi,i,cat:'sandhi',text:`This word's final consonant meets the next word (“${cl}”) and makes “${ak}” guru by position; check the word division or sandhi choice.`});
-        else out.push({pi,i,cat:'sandhi',text:`The next word starts with the conjunct “${cl}”, which makes the short “${ak}” guru by position.`});
-      } else out.push({pi,i,cat:'textual',text:`The conjunct “${cl}” after “${ak}” makes it guru; a misplaced halant (्) in the source or OCR would cause this.`});
+        if(!s.coda.length&&['pr','hr','br','kr'].includes(nxt.on.slice(0,2).join(''))) out.push({pi,i,cat:'kavisamaya',conf:'likely',text:`The next word begins with “${cl}”: by kavisamaya a short vowel before pr / hr / br / kr may stay laghu.`});
+        else if(s.coda.length) out.push({pi,i,cat:'sandhi',conf:'possible',text:`This word's final consonant meets the next word (“${cl}”) and makes “${ak}” guru by position; check the word division or sandhi choice.`});
+        else out.push({pi,i,cat:'sandhi',conf:'possible',text:`The next word starts with the conjunct “${cl}”, which makes the short “${ak}” guru by position.`});
+      } else out.push({pi,i,cat:'textual',conf:'possible',text:`The conjunct “${cl}” after “${ak}” makes it guru; a misplaced halant (्) in the source or OCR would cause this.`});
     }
   } else if(!s.g&&want==='G'){
-    if(['a','i','u','ṛ'].includes(s.v)) out.push({pi,i,cat:'textual',text:`Short vowel in “${ak}”; the source may have the long vowel (vowel-length slip).`});
-    out.push({pi,i,cat:'textual',text:`“${ak}” is laghu; a lost anusvāra / visarga or a lost conjunct after it would make it guru.`});
-    if(s.wb&&nxt&&nxt.on.length===1) out.push({pi,i,cat:'sandhi',text:`Word boundary after “${ak}”: a different sandhi (for example a retained final consonant) would close the syllable.`});
+    if(['a','i','u','ṛ'].includes(s.v)) out.push({pi,i,cat:'textual',conf:'possible',text:`Short vowel in “${ak}”; the source may have the long vowel (vowel-length slip).`});
+    out.push({pi,i,cat:'textual',conf:'unclear',text:`“${ak}” is laghu; a lost anusvāra / visarga or a lost conjunct after it would make it guru.`});
+    if(s.wb&&nxt&&nxt.on.length===1) out.push({pi,i,cat:'sandhi',conf:'possible',text:`Word boundary after “${ak}”: a different sandhi (for example a retained final consonant) would close the syllable.`});
   }
   return out;
 }
 function explainLength(pi, p, M){
   const sy=p.syls, out=[];
-  if(M.kind==='jati'||M.kind==='vedic'){ out.push({pi,i:null,cat:'textual',text:p.notes.join(' ')}); return out; }
+  if(M.kind==='jati'||M.kind==='vedic'){ out.push({pi,i:null,cat:'textual',conf:'unclear',text:p.notes.join(' ')}); return out; }
   const want=M.lens[p.exp%M.lens.length], diff=sy.length-want;
   if(diff>0){
-    for(let k=0;k<sy.length-1;k++) if(sy[k].wb&&!sy[k].coda.length&&!sy[k+1].on.length) out.push({pi,i:k+1,cat:'arsa',text:`Vowel hiatus between “${sylDev(sy[k])}” and “${sylDev(sy[k+1])}”: applying vowel sandhi removes one akṣara; keeping the hiatus is an ārṣa usage.`});
-    out.push({pi,i:null,cat:'textual',text:`${diff} extra akṣara${diff>1?'s':''}: a particle (ca, hi, tu, eva) may have been added, or a line break is misplaced.`});
+    const hi=k=>sy[k].wb&&!sy[k].coda.length&&!sy[k+1].on.length, nh=sy.slice(0,-1).filter((_,k)=>hi(k)).length;
+    for(let k=0;k<sy.length-1;k++) if(hi(k)) out.push({pi,i:k+1,cat:'arsa',conf:nh===diff?'likely':'possible',text:`Vowel hiatus between “${sylDev(sy[k])}” and “${sylDev(sy[k+1])}”: applying vowel sandhi removes one akṣara; keeping the hiatus is an ārṣa usage.`});
+    out.push({pi,i:null,cat:'textual',conf:'unclear',text:`${diff} extra akṣara${diff>1?'s':''}: a particle (ca, hi, tu, eva) may have been added, or a line break is misplaced.`});
   } else {
-    sy.forEach((s,k)=>{ if(s.avag) out.push({pi,i:k,cat:'arsa',text:`Avagraha after “${sylDev(s)}”: reading the elided a (ārṣa / chāndasa) adds one akṣara.`}); });
-    out.push({pi,i:null,cat:'textual',text:`${-diff} akṣara${-diff>1?'s':''} missing: a word or particle may have dropped out (scribal omission), or a line break is misplaced.`});
+    const na=sy.filter(s=>s.avag).length;
+    sy.forEach((s,k)=>{ if(s.avag) out.push({pi,i:k,cat:'arsa',conf:na===-diff?'likely':'possible',text:`Avagraha after “${sylDev(s)}”: reading the elided a (ārṣa / chāndasa) adds one akṣara.`}); });
+    out.push({pi,i:null,cat:'textual',conf:'unclear',text:`${-diff} akṣara${-diff>1?'s':''} missing: a word or particle may have dropped out (scribal omission), or a line break is misplaced.`});
   }
   return out;
 }
@@ -291,6 +298,7 @@ function diagnose(match){
     else if(match.M.kind==='anus'&&p.lenOk) [...new Set(p.mis)].forEach(i=>{ const want=p.want?p.want[i]:'G'; if(want!=='?') out.push(...explainPosition(pi,p.syls,i,want)); });
     else if(!p.lenOk) out.push(...explainLength(pi,p,match.M));
   });
+  if(match.score>DOUBT+0.5) out.forEach(h=>{ h.conf='unclear'; });
   return out;
 }
 
