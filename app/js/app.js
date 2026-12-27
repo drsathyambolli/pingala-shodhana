@@ -126,7 +126,7 @@ function renderAnalysis(){
 /* ---------- 2. Sahāyaka ---------- */
 let koshaLoading=null;
 function loadKosha(){ if(window.PS_KOSHA) return Promise.resolve(); if(koshaLoading) return koshaLoading;
-  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=6'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
+  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=7'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
 function fillMetreSelect(){
   const sel=$('#s-metre'), segs=P.parseVerse(state.sText), prev=sel.value;
   const near = segs.length? P.identify(segs,8).map(r=>r.M) : [];
@@ -245,7 +245,7 @@ function renderAbout(){
   const n=P.METRES.length;
   $('#about-body').innerHTML=`
   <h3 style="margin-top:0">Piṅgala-Śodhana · पिङ्गल-शोधनम्</h3>
-  <p class="small-note">Version 1.0, December 2026</p>
+  <p class="small-note">Version 1.1, December 2026</p>
   <p>A sandhi-aware computational framework for detecting and explaining metrical anomalies in Sanskrit verse. Five tools work on one prosodic engine: <b>Śodhana</b> (scansion, identification among ${n.toLocaleString()} metres, and diagnosis), <b>chanting</b> in time with the scansion, <b>Chando-Sahāyaka</b> (metre repair for composers), <b>Lakṣaṇa-Yantra</b> (reading metre definitions from the śāstra) and the <b>Chandaḥ-kośa</b>.</p>
   <h3>How it reads a verse</h3>
   <ol><li>The verse is scanned as written, in saṃhitā. A short vowel before a conjunct is guru even across a word boundary, so sandhi is never undone before scanning.</li>

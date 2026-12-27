@@ -52,3 +52,12 @@ def test_repair_finds_fit():
     target, base, sug = suggest('धर्मज्ञश्च कृतज्ञश्च सत्यवाक्यो दृढव्रतः\nरामो राजा सदा देवो वनं गच्छति सूर्यः')
     assert target.id == 'anustubh' and base > 0
     assert sug and sug[0].score == 0
+
+
+def test_vaitaliya_ending():
+    """Vṛttaratnākara's definition scans as Vaitālīya; a 30-mātrā Śārdūla pāda does not."""
+    best = identify('षड्विषमेऽष्टौ समे कलास्ताश्च समे स्युर्नो निरन्तराः।\nन समात्र पराश्रिता कला वैतालीयेऽन्ते रलौ गुरुः॥')[0]
+    assert best.metre.id == 'vaitaliya' and best.score < 0.3
+    ranked = identify(VERSES[0]['text'])
+    assert ranked[0].metre.id == 'sardulavikridita'
+    assert not any(r.metre.id == 'vaitaliya' and r.score < 3 for r in ranked)

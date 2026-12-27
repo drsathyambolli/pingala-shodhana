@@ -45,6 +45,7 @@ class Metre:
     aliases: List[str] = field(default_factory=list)
     src: List[str] = field(default_factory=list)
     laksana: Optional[str] = None
+    end: Optional[str] = None      # pattern that closes every pāda of a mātrā metre
 
     @property
     def lens(self) -> List[int]:
@@ -73,7 +74,7 @@ SPECIAL = [
     Metre('upagiti', 'Upagīti', 'उपगीतिः', 'jati', targets=[12, 15, 12, 15], src=['core']),
     Metre('udgiti', 'Udgīti', 'उद्गीतिः', 'jati', targets=[12, 15, 12, 18], src=['core']),
     Metre('aryagiti', 'Āryāgīti', 'आर्यागीतिः', 'jati', targets=[12, 20, 12, 20], src=['core']),
-    Metre('vaitaliya', 'Vaitālīya', 'वैतालीयम्', 'jati', targets=[14, 16, 14, 16], src=['core']),
+    Metre('vaitaliya', 'Vaitālīya', 'वैतालीयम्', 'jati', targets=[14, 16, 14, 16], src=['core'], end='GLGLG'),
     Metre('matrasamaka', 'Mātrāsamaka (Pādākulaka)', 'मात्रासमकम्', 'jati', targets=[16, 16, 16, 16], src=['core']),
     # Vedic metres of Piṅgala's Chandaḥsūtra: counted by akṣaras per pāda (±1 = nicṛt / bhurik)
     Metre('gayatri', 'Gāyatrī (Vedic)', 'गायत्री', 'vedic', targets=[8, 8, 8], src=['core']),
@@ -223,10 +224,17 @@ def score_metre(m: Metre, segs: Sequence[Segment]) -> Match:
                 d = 0
             p.score, p.len_ok = d, d == 0
             p.notes.append(f'{p.matra} mātrās (expected {t})')
+            if m.end:   # Vaitālīya: every pāda ends in ra-la-ga; the last akṣara may be either
+                w = p.pattern[-len(m.end):]
+                e = sum(1 for i in range(len(m.end) - 1) if i >= len(w) or w[i] != m.end[i])
+                if e:
+                    p.score, p.len_ok = p.score + e, False
+                    d += e
+                    p.notes.append('should end in ra-la-ga (ऽ।ऽ।ऽ)')
             s += d
         if sum(len(x.syls) for x in segs) < 16:
             s += 6
-        return Match(m, s + 0.25, padas)
+        return Match(m, s + (0.2 if m.end else 0.25), padas)   # on a tie, the stricter definition comes first
     if m.kind == 'vedic':
         padas = arrange(segs, m.targets)
         s = 1.0

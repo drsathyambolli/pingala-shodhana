@@ -66,7 +66,7 @@ verse (Devanagari / IAST / Telugu)
   → laghu / guru by the classical rules; pāda-final akṣara free
   → for each candidate metre: cut lines into pādas (a line may hold 1, 2 or 4) and compare
       sama / ardhasama / viṣama: syllable by syllable (edit distance when lengths differ)
-      anuṣṭubh: 5th–7th-syllable rules + vipulās;  āryā family: mātrā counts
+      anuṣṭubh: 5th–7th-syllable rules + vipulās;  āryā family: mātrā counts;  vaitālīya: mātrā counts and the ra-la-ga ending
   → closest metre + diagnosis of each deviation
       sandhi · kavisamaya (pr/hr/br before a short vowel) · ārṣa (hiatus, avagraha) · scribal / OCR (vowel length, anusvāra, halant)
   → yati verified against word breaks in the verse
