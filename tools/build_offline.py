@@ -10,7 +10,7 @@ js = lambda p: "<script>" + rd(p).replace("</script", "<\\/script") + "</script>
 h = h.replace('<script src="data/metres.js', "@@KOSHA@@\n" + '<script src="data/metres.js', 1)
 h = re.sub(r'<script src="((?:app|data)/[^"?]+)[^>]*></script>', lambda m: js(m[1]), h)
 h = h.replace("@@KOSHA@@", js("data/kosha.js"))
-h = h.replace("<title>", "<!-- One-file offline build of github.com/drsathyambolli/pingala-shodhana. MIT licence, (c) Dr Sathyam Bolli. Fonts: SIL Open Font License 1.1. -->\n<title>", 1)
+h = h.replace("<title>", "<!-- One-file offline build of github.com/drsathyambolli/pingala-shodhana. MIT licence, (c) Sathyam Bolli. Fonts: SIL Open Font License 1.1. -->\n<title>", 1)
 assert not re.search(r'<script src=|<link rel="stylesheet"|url\(\.\.', h)
 (R / "dist").mkdir(exist_ok=True)
 (R / "dist/Pingala-Shodhana.html").write_text(h, encoding="utf-8", newline="\n")

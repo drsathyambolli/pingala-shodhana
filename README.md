@@ -7,7 +7,7 @@ The tools: **Śodhana** (scansion, metre identification and diagnosis of *why* a
 
 **Live app:** https://drsathyambolli.github.io/pingala-shodhana/ (runs fully in the browser, no server)
 
-Dr Sathyam Bolli · PGDSCL, Karnataka Samskrit University & Central Sanskrit University, 2026–27.
+Sathyam Bolli · PGDSCL, Karnataka Samskrit University & Central Sanskrit University, 2026–27.
 
 ---
 

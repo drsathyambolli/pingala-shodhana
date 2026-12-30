@@ -128,7 +128,7 @@ function renderAnalysis(){
 /* ---------- 2. Sahāyaka ---------- */
 let koshaLoading=null;
 function loadKosha(){ if(window.PS_KOSHA) return Promise.resolve(); if(koshaLoading) return koshaLoading;
-  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=8'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
+  koshaLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='data/kosha.js?v=9'; s.onload=res; s.onerror=rej; document.body.appendChild(s); }); return koshaLoading; }
 function fillMetreSelect(){
   const sel=$('#s-metre'), segs=P.parseVerse(state.sText), prev=sel.value;
   const near = segs.length? P.identify(segs,8).map(r=>r.M) : [];
@@ -264,7 +264,7 @@ function renderAbout(){
   <h3>Chando-Sahāyaka</h3>
   <p>Proposes edits that make a draft fit a metre while keeping its meaning: kośa synonyms of the same liṅga and ending, pāda-pūraṇa particles, and word order. Every candidate is rescanned and ranked.</p>
   <h3>Author</h3>
-  <p><b>Dr Sathyam Bolli</b>. PGDSCL, Karnataka Samskrit University and Central Sanskrit University, 2026–27.</p>
+  <p><b>Sathyam Bolli</b>. PGDSCL, Karnataka Samskrit University and Central Sanskrit University, 2026–27.</p>
   <p class="small-note">Source code, Python package and licence information are in the project's GitHub repository.</p>`;
 }
 
