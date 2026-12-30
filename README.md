@@ -99,10 +99,6 @@ For metre-aware chanting itself, see [Vāgdhenu](https://prathosh.in/vagdhenu/) 
 - Lakṣaṇa-Yantra is rule-based; definitions by reference to another metre are not decoded.
 - Vedic metres are identified by akṣara count only; svara (accent) is not modelled.
 
-## Cite
-
-Bolli Sathyam. 2027. Piṅgala-Śodhana: Explaining Why a Sanskrit Verse Breaks Its Metre, with a Test on Harkare’s *Prabhāvatī-Pradyumnam*. Demonstration, 9th International Sanskrit Computational Linguistics Symposium (ISCLS 2027), Deccan College, Pune.
-
 ## Licence
 
 MIT (see `LICENSE`). The bundled fonts are under the SIL Open Font License 1.1 (`app/fonts/`).
